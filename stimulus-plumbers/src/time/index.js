@@ -14,15 +14,12 @@ export function timeKey({ hour, minute }) {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 
-// The step counts from min's minute.
+// The step counts from min's minute; ranges, when given, replace min–max.
 export function isDisabled(time, availability = {}) {
-  const { min, step = 1 } = availability;
+  const { min, step = 1, ranges = windowRanges(availability) } = availability;
   const key = timeKey(time);
   const offset = (parseTimeKey(min)?.minute ?? 0) % step;
-  return (
-    !windowRanges(availability).some(([start, end]) => key >= start && key <= end) ||
-    (time.minute - offset) % step !== 0
-  );
+  return !ranges.some(([start, end]) => key >= start && key <= end) || (time.minute - offset) % step !== 0;
 }
 
 function windowRanges({ min, max } = {}) {
@@ -35,8 +32,18 @@ function windowRanges({ min, max } = {}) {
     : [[start, end]];
 }
 
+export function trimRanges(availability, from, to) {
+  return windowRanges(availability)
+    .map(([start, end]) => [from != null && from > start ? from : start, to != null && to < end ? to : end])
+    .filter(([start, end]) => start <= end);
+}
+
 export function isHourDisabled(hour, availability = {}) {
   return Array.from({ length: 60 }, (_, minute) => ({ hour, minute })).every((time) => isDisabled(time, availability));
+}
+
+export function isEmpty(availability = {}) {
+  return HOURS.every((hour) => isHourDisabled(hour, availability));
 }
 
 export function availabilityErrors(availability = {}) {
