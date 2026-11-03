@@ -8,6 +8,7 @@ en:
       step_mismatch: "must be %{before} or %{after}"
   stimulus_plumbers:
     availability:
+      datetime_format: "%{date} %{time}"
       time_format: "%-l:%M %p"
     avatar:
       image_alt: "%{name}'s avatar"
