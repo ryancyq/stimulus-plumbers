@@ -25,6 +25,11 @@ module StimulusPlumbers
         (0..59).all? { |minute| disabled?(Times.key(hour, minute)) }
       end
 
+      # The minutes of each hour on the step, counted from min.
+      def minutes
+        (offset...60).step(step).to_a
+      end
+
       private
 
       def outside_window?(key)
