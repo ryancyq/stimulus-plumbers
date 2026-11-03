@@ -292,7 +292,7 @@ formats the input from `combobox-time:changed`.
 <div
   data-controller="popover combobox-time input-formatter"
   data-input-formatter-format-value="time"
-  data-action="popover:before-open->combobox-time#onOpening popover:opened->combobox-time#onOpened focusout->combobox-time#onFocusout mousedown->combobox-time#onMousedown click->combobox-time#onClick combobox-time:changed->input-formatter#onChange"
+  data-action="popover:before-open->combobox-time#onOpening popover:opened->combobox-time#onOpened popover:closed->combobox-time#onClosed focusout->combobox-time#onFocusout mousedown->combobox-time#onMousedown click->combobox-time#onClick combobox-time:changed->input-formatter#onChange"
 >
   <input
     role="combobox"
@@ -345,6 +345,15 @@ formats the input from `combobox-time:changed`.
 | `minute`   | Minute column; option values `00`–`59`                                       |
 | `meridiem` | Optional AM/PM column; option values `AM` and `PM`                           |
 
+**Values**
+
+| Value        | Type   | Default | Description                                                                      |
+| ------------ | ------ | ------- | -------------------------------------------------------------------------------- |
+| `min`, `max` | String | `""`    | Range as `HH:MM`, inclusive; a `min` after `max` wraps past midnight             |
+| `step`       | Number | `1`     | Minutes counted from `min`, or from the hour; one of 1–6, 10, 12, 15, 20, 30, 60 |
+
+The available times follow `min`, `max`, and `step`; see [ARIA.md's Time combobox pattern](../../../ARIA.md#time-combobox-sp_combobox_time-combobox-time) for how options are marked unavailable and how a selected option that becomes unavailable moves. A click on an unavailable option does nothing. Closing the panel discards every selection not in `input`, and the columns show its value again. Invalid `min`, `max`, or `step` values are reported with `console.error`.
+
 **Actions**
 
 | Action               | Wired on                           | Description                                                                                                                                       |
@@ -352,6 +361,7 @@ formats the input from `combobox-time:changed`.
 | `onKeydown(event)`   | `keydown` on `trigger`             | ArrowDown opens the panel and focuses `hour`; Tab closes the panel; Escape as in `onNavigate`                                                     |
 | `onOpening(event)`   | `popover:before-open` on container | Selects `input`'s time in the columns and records it for Escape                                                                                   |
 | `onOpened(event)`    | `popover:opened` on container      | Scrolls the selected options into view                                                                                                            |
+| `onClosed(event)`    | `popover:closed` on container      | Discards the selections not in `input`                                                                                                            |
 | `onNavigate(event)`  | `keydown` on a column              | Arrows, Home, and End select an option; Enter closes the panel; Escape restores the value from opening and closes the panel; both focus `trigger` |
 | `onSelect(event)`    | `click` on a column                | Selects the clicked option                                                                                                                        |
 | `onFocusout(event)`  | `focusout` on container            | Closes the panel when focus leaves the combobox                                                                                                   |
@@ -359,7 +369,7 @@ formats the input from `combobox-time:changed`.
 | `onMousedown(event)` | `mousedown` on container           | Keeps focus on `trigger` while the icons or padding are pressed                                                                                   |
 | `onFormReset()`      | `form:reset` on `input`            | Closes the panel                                                                                                                                  |
 
-Selecting an option sets `aria-selected` and the column's `aria-activedescendant`. Once hour, minute, and any AM or PM are selected, the value goes into `input`, which dispatches `input` and `change` when the value differs.
+Once hour, minute, and any AM or PM are selected, the value goes into `input`, which dispatches `input` and `change` when the value differs.
 
 **Dispatches**
 
