@@ -33,6 +33,10 @@ module StimulusPlumbers
         (0..59).all? { |minute| disabled?(Times.key(hour, minute)) }
       end
 
+      def empty?
+        HOURS.all? { |hour| hour_disabled?(hour) }
+      end
+
       # The minutes of each hour on the step, counted from min.
       def minutes
         (offset...60).step(step).to_a
@@ -48,6 +52,15 @@ module StimulusPlumbers
         start = minutes_of(key) - ((minutes_of(key) - offset) % step)
         [start, start + step].map { |minutes| key_in_window(minutes) }
       end
+
+      def trim(from: nil, to: nil)
+        trimmed = ranges.map { |start, finish| [[start, from].compact.max, [finish, to].compact.min] }
+        dup.tap { |copy| copy.ranges = trimmed.select { |start, finish| start <= finish } }
+      end
+
+      protected
+
+      attr_writer :ranges
 
       private
 
