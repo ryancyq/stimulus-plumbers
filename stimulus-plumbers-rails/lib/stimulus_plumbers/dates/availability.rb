@@ -29,6 +29,10 @@ module StimulusPlumbers
           disabled_weekdays.include?(date.wday) || month_disabled?(date.year, date.month)
       end
 
+      def reversed?
+        min && max && min > max
+      end
+
       def month_disabled?(year, month)
         first = Date.new(year, month, 1)
         disabled_months.include?(month) || year_disabled?(year) ||
