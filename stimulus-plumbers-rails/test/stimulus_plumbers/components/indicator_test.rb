@@ -49,7 +49,7 @@ class IndicatorTest < ActionView::TestCase
     assert_css parse_html(renderer.render), "span"
   end
 
-  def wrapper_theme
+  def container_theme
     Class.new(StimulusPlumbers::Themes::Base) do
       private
 
@@ -57,8 +57,8 @@ class IndicatorTest < ActionView::TestCase
         {}
       end
 
-      def indicator_wrapper_classes
-        { classes: "wrapper-test" }
+      def indicator_container_classes
+        { classes: "container-test" }
       end
 
       def indicator_pulse_classes
@@ -67,11 +67,11 @@ class IndicatorTest < ActionView::TestCase
     end.new
   end
 
-  def test_wrapper_theme_classes_render_as_a_class_attribute
-    StimulusPlumbers.config.theme.stub(:current, wrapper_theme) do
+  def test_container_theme_classes_render_as_a_class_attribute
+    StimulusPlumbers.config.theme.stub(:current, container_theme) do
       doc = parse_html(renderer.render(variant: :warning, pulse: true))
 
-      assert_css doc, "span.wrapper-test"
+      assert_css doc, "span.container-test"
       assert_no_css doc, "span[classes]"
     end
   end

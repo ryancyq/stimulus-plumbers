@@ -56,10 +56,10 @@ class CreditCardTest < ActionView::TestCase
     separators.each { |separator| assert_equal "/", separator.text }
   end
 
-  def test_cells_wrapper_has_a_valid_class_attribute
-    wrapper = build_field.at_css("[data-input-formatter-target='cell']").parent
+  def test_cells_container_has_a_valid_class_attribute
+    container = build_field.at_css("[data-input-formatter-target='cell']").parent
 
-    refute wrapper.key?("classes")
+    refute container.key?("classes")
   end
 
   def test_uses_credit_card_browser_defaults
