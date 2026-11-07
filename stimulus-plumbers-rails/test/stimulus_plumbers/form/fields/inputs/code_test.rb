@@ -40,19 +40,19 @@ class CodeTest < ActionView::TestCase
     doc = build_field
 
     assert_css doc, "[data-controller='input-formatter'][data-input-formatter-format-value='code']"
-    wrapper = doc.at_css("[data-controller='input-formatter']")
+    container = doc.at_css("[data-controller='input-formatter']")
 
-    assert_equal '{"charset":"digits","length":6}', wrapper["data-input-formatter-options-value"]
+    assert_equal '{"charset":"digits","length":6}', container["data-input-formatter-options-value"]
   end
 
   def test_renders_one_cell_per_code_character
     assert_equal 6, build_field.css("[data-input-formatter-target='cell']").length
   end
 
-  def test_cells_wrapper_has_a_valid_class_attribute
-    wrapper = build_field.at_css("[data-input-formatter-target='cell']").parent
+  def test_cells_container_has_a_valid_class_attribute
+    container = build_field.at_css("[data-input-formatter-target='cell']").parent
 
-    refute wrapper.key?("classes")
+    refute container.key?("classes")
   end
 
   def test_input_has_otp_defaults

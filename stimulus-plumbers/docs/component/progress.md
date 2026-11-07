@@ -13,7 +13,7 @@ Value-driven progress indicator supporting five render variants: a linear bar, a
 | `fill`  | `<div>` (bar, segment slot) / `<circle pathLength="100">` (ring) | Element the geometry CSS sizes from `--sp-progress-percent` (see [Geometry](#geometry)). Segmented renders **one `fill` per segment** |
 | `meter` | `<meter>`                                                        | Present only for `variant: "meter"` — native element, attributes synced directly                                                      |
 | `value` | `<span>`                                                         | Optional on-screen readout; its `textContent` is set from `format`. Bar and range variants                                            |
-| `input` | `<input type="range">`                                           | Range-only, and only when a readout is present — the controller then sits on a wrapper containing both                                |
+| `input` | `<input type="range">`                                           | Range-only, and only when a readout is present — the controller then sits on a container holding both                                 |
 
 ## Values
 
@@ -48,14 +48,14 @@ The rendered number is the value clamped to `[min, max]`, so an out-of-range `cu
 
 The controller writes `--sp-progress-percent` (0–100, two decimals) on the controller element; CSS derives the shape from it. The markup must already carry the same values, so the first paint matches and a Turbo morph with unchanged values changes nothing. The Rails gem's `tokens.css` ships these rules.
 
-| Variant         | Markup carries                                                                               | CSS derives                                                                                  |
-| --------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `bar`           | Root `--sp-progress-percent`                                                                 | Fill `width: calc(var(--sp-progress-percent) * 1%)`                                          |
-| `segmented`     | Root `--sp-progress-percent` and `--sp-progress-count`; each fill `--sp-progress-index` (0…) | Each fill's share of `[index, index + 1)`; `discrete` rounds a started slot up to whole      |
-| `ring`          | Root `--sp-progress-percent`; fill `<circle pathLength="100">`                               | `stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--sp-progress-percent))`           |
-| `indeterminate` | `data-progress-indeterminate-value="true"`                                                   | Fill (bar width, ring arc, segment chunk) at `--sp-progress-indeterminate-fraction` (`0.25`) |
+| Variant         | Markup carries                                                                                    | CSS derives                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `bar`           | Container `--sp-progress-percent`                                                                 | Fill `width: calc(var(--sp-progress-percent) * 1%)`                                          |
+| `segmented`     | Container `--sp-progress-percent` and `--sp-progress-count`; each fill `--sp-progress-index` (0…) | Each fill's share of `[index, index + 1)`; `discrete` rounds a started slot up to whole      |
+| `ring`          | Container `--sp-progress-percent`; fill `<circle pathLength="100">`                               | `stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--sp-progress-percent))`           |
+| `indeterminate` | `data-progress-indeterminate-value="true"`                                                        | Fill (bar width, ring arc, segment chunk) at `--sp-progress-indeterminate-fraction` (`0.25`) |
 
-A theme can also read the root's `--sp-progress-percent`, for example to split the readout's color at the fill edge.
+A theme can also read the container's `--sp-progress-percent`, for example to split the readout's color at the fill edge.
 
 ## Methods
 
@@ -160,7 +160,7 @@ Changing any other value (`min`, `max`, `indeterminate`, `format`, …) re-rende
   data-action="input->progress#refresh form:reset->progress#onFormReset"
 />
 
-<!-- Range with a readout — a target must be a descendant, so a wrapper hosts the controller -->
+<!-- Range with a readout — a target must be a descendant, so a container hosts the controller -->
 <div
   data-controller="progress"
   data-progress-variant-value="range"

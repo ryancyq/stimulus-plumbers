@@ -159,7 +159,7 @@ class TimelineHelperTest < ActionView::TestCase
     assert_includes doc.css("p").text, "Brief description"
   end
 
-  def test_renders_actions_wrapper_when_block_has_content
+  def test_renders_actions_when_block_has_content
     doc = parse_html(
       sp_timeline do |t|
         t.event do |e|
@@ -172,7 +172,7 @@ class TimelineHelperTest < ActionView::TestCase
     assert_includes doc.text, "Read more"
   end
 
-  def test_suppresses_actions_wrapper_when_block_is_empty
+  def test_suppresses_actions_when_block_is_empty
     doc = parse_html(
       sp_timeline do |t|
         t.event do |e|
@@ -323,7 +323,7 @@ class TimelineHelperTest < ActionView::TestCase
     li = doc.css("li").first
     direct_divs = li.children.select { |n| n.name == "div" }
 
-    assert_operator direct_divs.size, :>=, 2, "expected indicator row + content wrapper as direct li children"
+    assert_operator direct_divs.size, :>=, 2, "expected indicator row + content container as direct li children"
   end
 
   def test_vertical_event_renders_time_element
@@ -443,7 +443,7 @@ class TimelineHelperTest < ActionView::TestCase
     li = doc.css("li").first
     direct_divs = li.children.select { |n| n.name == "div" }
 
-    assert_equal 1, direct_divs.size, "vertical event without indicator should have a single content wrapper div"
+    assert_equal 1, direct_divs.size, "vertical event without indicator should have a single content container div"
   end
 
   def test_time_slot_accepts_badge_type_kwarg

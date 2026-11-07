@@ -16,7 +16,7 @@ class FormFieldsLabelFloatingTest < ActionView::TestCase
 
   DEFAULT_ARGS = { text: "Email", for_id: INPUT_ID, id: LABEL_ID, floating: FLOATING, required: false, error: false }.freeze
 
-  def test_renders_wrapper_div
+  def test_renders_container_div
     assert_css parse_html(floating_label(**DEFAULT_ARGS)), "div"
   end
 
