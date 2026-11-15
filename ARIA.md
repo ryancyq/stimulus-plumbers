@@ -2,18 +2,18 @@
 
 ## Core Criteria (all components)
 
-| Criterion                  | Level | Rule                                                                                                                                                                                   |
-| -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.3.1 Info & Relationships | A     | Convey structure via semantic HTML or ARIA roles, not visual styling alone                                                                                                             |
-| 1.4.1 Use of Color         | A     | Never use color as the only means to convey information                                                                                                                                |
-| 1.4.3 Contrast (text)      | AA    | 4.5:1 normal text, 3:1 large text (18pt / 14pt bold)                                                                                                                                   |
-| 1.4.11 Non-text Contrast   | AA    | 3:1 for UI component boundaries and state indicators                                                                                                                                   |
-| 2.1.1 Keyboard             | A     | All functionality operable via keyboard; no mouse-only interactions                                                                                                                    |
-| 2.1.2 No Keyboard Trap     | A     | Focus must be escapable from any component (Escape or documented key)                                                                                                                  |
-| 2.4.3 Focus Order          | A     | Focus sequence must be logical and predictable                                                                                                                                         |
-| 2.4.7 Focus Visible        | AA    | Keyboard focus indicator must be visible                                                                                                                                               |
-| 4.1.2 Name, Role, Value    | A     | All UI components must have accessible name, role, and state via ARIA or native semantics; state must stay in sync dynamically (e.g. `aria-expanded`, `aria-selected`, `aria-checked`) |
-| 4.1.3 Status Messages      | AA    | Status/error messages announced via `role="status"` or `aria-live` without focus move                                                                                                  |
+| Criterion                  | Level | Rule                                                                                                                                                                                                          |
+| -------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info & Relationships | A     | Convey structure via semantic HTML or ARIA roles, not visual styling alone                                                                                                                                    |
+| 1.4.1 Use of Color         | A     | Never use color as the only means to convey information                                                                                                                                                       |
+| 1.4.3 Contrast (text)      | AA    | 4.5:1 normal text, 3:1 large text (18pt / 14pt bold)                                                                                                                                                          |
+| 1.4.11 Non-text Contrast   | AA    | 3:1 for UI component boundaries and state indicators                                                                                                                                                          |
+| 2.1.1 Keyboard             | A     | All functionality operable via keyboard; no mouse-only interactions                                                                                                                                           |
+| 2.1.2 No Keyboard Trap     | A     | Focus must be escapable from any component (Escape or documented key)                                                                                                                                         |
+| 2.4.3 Focus Order          | A     | Focus sequence must be logical and predictable                                                                                                                                                                |
+| 2.4.7 Focus Visible        | AA    | Keyboard focus indicator must be visible                                                                                                                                                                      |
+| 4.1.2 Name, Role, Value    | A     | All UI components must have accessible name, role, and state via ARIA or native semantics; ARIA state must change whenever the component's state does (e.g. `aria-expanded`, `aria-selected`, `aria-checked`) |
+| 4.1.3 Status Messages      | AA    | Status/error messages announced via `role="status"` or `aria-live` without focus move                                                                                                                         |
 
 ## JS Keyboard Navigation Patterns
 
