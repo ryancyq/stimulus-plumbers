@@ -6,9 +6,8 @@ export default class extends Controller {
   connect() {
     this.connection = new AbortController();
     const { signal } = this.connection;
-    // A morph rewrites every item's checked state from the markup, but never the select-all checkbox's
-    // indeterminate property, so each morphed node schedules a recompute.
-    this.element.addEventListener('turbo:morph-element', () => this._scheduleRecompute(), { signal });
+    // A morph rewrites the items' checked state but not the select-all checkbox's indeterminate property.
+    this.element.addEventListener('turbo:morph-element', () => this._scheduleMarkSelectAll(), { signal });
   }
 
   disconnect() {
@@ -17,15 +16,15 @@ export default class extends Controller {
   }
 
   selectAllTargetConnected() {
-    this._scheduleRecompute();
+    this._scheduleMarkSelectAll();
   }
 
   itemTargetConnected() {
-    this._scheduleRecompute();
+    this._scheduleMarkSelectAll();
   }
 
   itemTargetDisconnected() {
-    this._scheduleRecompute();
+    this._scheduleMarkSelectAll();
   }
 
   onChange(event) {
@@ -33,11 +32,11 @@ export default class extends Controller {
       this.toggleAll(this.selectAllTarget.checked);
       return;
     }
-    this.recompute();
+    this._markSelectAll();
   }
 
   onFormReset() {
-    this.recompute();
+    this._markSelectAll();
   }
 
   toggleAll(checked) {
@@ -48,10 +47,10 @@ export default class extends Controller {
         item.dispatchEvent(new Event('input', { bubbles: true }));
         item.dispatchEvent(new Event('change', { bubbles: true }));
       });
-    this.recompute();
+    this._markSelectAll();
   }
 
-  recompute() {
+  _markSelectAll() {
     if (!this.hasSelectAllTarget) return;
     const items = this._enabledItems();
     const checkedCount = items.filter((item) => item.checked).length;
@@ -63,14 +62,13 @@ export default class extends Controller {
     return this.itemTargets.filter((item) => !item.disabled);
   }
 
-  // Target callbacks and morph events arrive in bursts (one per item on connect or morph);
-  // they share one recompute after the burst.
-  _scheduleRecompute() {
-    if (this._recomputeScheduled) return;
-    this._recomputeScheduled = true;
+  // Marks the select-all checkbox once per burst of target callbacks and morphs.
+  _scheduleMarkSelectAll() {
+    if (this._markSelectAllScheduled) return;
+    this._markSelectAllScheduled = true;
     queueMicrotask(() => {
-      this._recomputeScheduled = false;
-      this.recompute();
+      this._markSelectAllScheduled = false;
+      this._markSelectAll();
     });
   }
 }
