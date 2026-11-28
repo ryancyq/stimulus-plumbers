@@ -144,6 +144,24 @@ describe('InputFormatterController', () => {
       expect(input.selectionStart).toBe(4);
     });
 
+    it('deletes the digit before a repeated separator that Backspace reaches', async () => {
+      document.body.innerHTML = `
+        <div data-controller="input-formatter" data-input-formatter-format-value="creditCard"
+             data-input-formatter-options-value='{"separator":"--"}'>
+          <input type="text" data-input-formatter-target="input"
+                 data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput">
+        </div>
+      `;
+      await flush();
+      input = document.querySelector('input');
+      input.focus();
+
+      remove('4242--4242', 5, 'deleteContentBackward');
+
+      expect(input.value).toBe('4244--242');
+      expect(input.selectionStart).toBe(3);
+    });
+
     it('keeps a currency amount whole when Backspace reaches a separator', async () => {
       document.body.innerHTML = `
         <div data-controller="input-formatter" data-input-formatter-format-value="currency">
