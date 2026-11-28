@@ -23,6 +23,11 @@ class CreditCardTest < ActionView::TestCase
     assert_css build_field, "input[data-action~='form:reset->input-formatter#onFormReset']"
   end
 
+  def test_input_reformats_each_edit_from_where_it_started
+    assert_css build_field, "input[data-action~='input->input-formatter#onInput']"
+    assert_css build_field, "input[data-action~='beforeinput->input-formatter#onBeforeinput']"
+  end
+
   def test_renders_one_cell_per_group
     doc = build_field
 

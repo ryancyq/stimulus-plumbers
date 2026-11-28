@@ -67,6 +67,7 @@ class CodeTest < ActionView::TestCase
     input = build_field.at_css("input[type='text']")
 
     assert_includes input["data-action"], "input->input-formatter#onInput"
+    assert_includes input["data-action"], "beforeinput->input-formatter#onBeforeinput"
     assert_includes input["data-action"], "focus->input-formatter#onFocus"
     assert_includes input["data-action"], "blur->input-formatter#onBlur"
   end
