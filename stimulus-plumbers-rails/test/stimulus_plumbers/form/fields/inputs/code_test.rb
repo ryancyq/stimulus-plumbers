@@ -91,6 +91,7 @@ class CodeTest < ActionView::TestCase
     assert_includes actions, "compositionstart->input-formatter#onCompositionstart"
     assert_includes actions, "compositionend->input-formatter#onCompositionend"
     %w[focus blur select selectionchange keyup].each { |event| assert_includes actions, "#{event}->input-code#draw" }
+    assert_includes actions, "click->input-code#onClick"
   end
 
   def test_input_reformats_on_form_reset

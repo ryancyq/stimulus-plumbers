@@ -13,7 +13,8 @@ module StimulusPlumbers
             "compositionstart->#{FORMATTER_CONTROLLER}#onCompositionstart",
             "compositionend->#{FORMATTER_CONTROLLER}#onCompositionend",
             "form:reset->#{FORMATTER_CONTROLLER}#onFormReset",
-            *%w[focus blur select selectionchange keyup].map { |event| "#{event}->#{CODE_CONTROLLER}#draw" }
+            *%w[focus blur select selectionchange keyup].map { |event| "#{event}->#{CODE_CONTROLLER}#draw" },
+            "click->#{CODE_CONTROLLER}#onClick"
           ].join(" ").freeze
           DEFAULT_CHARSET      = :digits
           DEFAULT_AUTOCOMPLETE = "one-time-code"
