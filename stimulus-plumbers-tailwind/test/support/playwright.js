@@ -105,3 +105,20 @@ export async function screenshotWithPanel(
   }
   await expect(page).toHaveScreenshot(filename, { clip });
 }
+
+// Pastes text into the target with the keyboard shortcut, copying it from a scratch textarea.
+export async function paste(target, text) {
+  const page = target.page();
+  const source = await page.evaluateHandle((value) => {
+    const textarea = document.createElement("textarea");
+    textarea.value = value;
+    document.body.append(textarea);
+    textarea.focus();
+    textarea.select();
+    return textarea;
+  }, text);
+  await page.keyboard.press("ControlOrMeta+C");
+  await source.evaluate((textarea) => textarea.remove());
+  await target.focus();
+  await page.keyboard.press("ControlOrMeta+V");
+}
