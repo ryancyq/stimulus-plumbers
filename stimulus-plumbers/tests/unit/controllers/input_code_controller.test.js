@@ -13,7 +13,7 @@ describe('InputCodeController', () => {
            data-action="input-formatter:formatted->input-code#draw">
         <div class="cells">${'<span data-input-code-target="cell"></span>'.repeat(6)}</div>
         <input data-input-formatter-target="input" data-input-code-target="input"
-               data-action="input->input-formatter#onInput focus->input-code#draw blur->input-code#draw selectionchange->input-code#draw selectionchange@document->input-code#draw" />
+               data-action="input->input-formatter#onInput focus->input-code#draw blur->input-code#draw selectionchange->input-code#draw selectionchange@document->input-code#draw click->input-code#onClick" />
       </div>
     `;
     await flush();
@@ -91,6 +91,125 @@ describe('InputCodeController', () => {
 
     expect(marked('data-selected')).toEqual([false, true, true, false, false, false]);
     expect(marked('data-caret')).toEqual([false, false, false, false, false, false]);
+  });
+
+  describe('clicking', () => {
+    beforeEach(() => {
+      cells().forEach((cell, index) => {
+        cell.getBoundingClientRect = () => ({ left: index * 40, right: index * 40 + 36, top: 0, bottom: 36 });
+      });
+      input().getBoundingClientRect = () => ({ left: -20, right: 260, top: 0, bottom: 86 });
+      input().focus();
+    });
+
+    const clickAt = (clientX, clientY = 18) =>
+      input().dispatchEvent(new MouseEvent('click', { clientX, clientY, bubbles: true }));
+
+    it('puts the caret before the clicked cell', () => {
+      type('482913');
+
+      clickAt(85);
+
+      expect(input().selectionStart).toBe(2);
+      expect(marked('data-caret')).toEqual([false, false, true, false, false, false]);
+    });
+
+    it('puts the caret after the value when an empty cell is clicked', () => {
+      type('48');
+
+      clickAt(165);
+
+      expect(input().selectionStart).toBe(2);
+    });
+
+    it('puts the caret after a full code when clicked past the last cell', () => {
+      type('482913');
+
+      clickAt(250);
+
+      expect(input().selectionStart).toBe(6);
+    });
+
+    describe('in a right-to-left row', () => {
+      beforeEach(() => {
+        cells().forEach((cell, index) => {
+          cell.getBoundingClientRect = () => ({
+            left: (5 - index) * 40,
+            right: (5 - index) * 40 + 36,
+            top: 0,
+            bottom: 36,
+          });
+          cell.style.direction = 'rtl';
+        });
+        type('482913');
+      });
+
+      it('finds the clicked cell', () => {
+        clickAt(85);
+
+        expect(input().selectionStart).toBe(3);
+      });
+
+      it('puts the caret after a full code when clicked past the last cell', () => {
+        clickAt(-10);
+
+        expect(input().selectionStart).toBe(6);
+      });
+    });
+
+    it('puts the caret after a full code when clicked past a right-to-left row wrapped to a single cell', () => {
+      cells().forEach((cell, index) => {
+        const row = Math.floor(index / 5);
+        const column = 4 - (index % 5);
+        cell.getBoundingClientRect = () => ({
+          left: column * 40,
+          right: column * 40 + 36,
+          top: row * 50,
+          bottom: row * 50 + 36,
+        });
+        cell.style.direction = 'rtl';
+      });
+      type('482913');
+
+      clickAt(150, 68);
+
+      expect(input().selectionStart).toBe(6);
+    });
+
+    it('finds the clicked cell on a wrapped second row', () => {
+      cells().forEach((cell, index) => {
+        const row = Math.floor(index / 3);
+        const column = index % 3;
+        cell.getBoundingClientRect = () => ({
+          left: column * 40,
+          right: column * 40 + 36,
+          top: row * 50,
+          bottom: row * 50 + 36,
+        });
+      });
+      type('482913');
+
+      clickAt(45, 68);
+
+      expect(input().selectionStart).toBe(4);
+    });
+
+    it("keeps the caret when the input's label is clicked", () => {
+      type('48');
+
+      clickAt(5, -20);
+
+      expect(input().selectionStart).toBe(2);
+    });
+
+    it('keeps a selection the click made', () => {
+      type('482913');
+      input().setSelectionRange(0, 6);
+
+      clickAt(85);
+
+      expect(input().selectionEnd).toBe(6);
+    });
   });
 
   it('draws the value into a cell added after connect', async () => {
