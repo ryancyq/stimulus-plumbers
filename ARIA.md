@@ -117,12 +117,12 @@
 - The visible strength label is plain text, not a live region, so redrawing it never speaks.
 - The level is announced through the shared polite live region after a pause in typing, and only when it differs from the level shown when typing began — never on connect, a Turbo morph, or a restored page.
 
-#### Code Input (`input_formatter_controller` + `character_cells`)
+#### Code Input (`input_code_controller` + `input_formatter_controller`)
 
-- The real `<input>` is the entire accessible surface; cells are stamped `aria-hidden="true"` automatically.
-- The input requires a `<label>` (visually hidden allowed), `autocomplete="one-time-code"` for OTP (WCAG 1.3.5), `inputmode` matching the charset, and `maxlength` matching the code length.
+- The real `<input>` is the entire accessible surface; the `input-code` controller sets `aria-hidden="true"` on every cell.
+- The input requires a `<label>` (visually hidden allowed), `autocomplete="one-time-code"` for OTP (WCAG 1.3.5), and `inputmode` matching the charset; never `maxlength`, which cuts short a pasted code with spaces or dashes.
 - Overlay the input with `opacity: 0` — never `display: none`/`visibility: hidden`, which remove it from the tab order (WCAG 2.1.1).
-- Focus visibility (WCAG 2.4.7): the caret cell (`data-caret`) appears only while the input has focus; style the container with `:focus-within` plus `[data-caret]`.
+- Focus visibility (WCAG 2.4.7): style the cells' `data-caret` and `data-selected` under the container's `:focus-within`.
 
 #### Input Clearable (`input_clearable_controller`)
 

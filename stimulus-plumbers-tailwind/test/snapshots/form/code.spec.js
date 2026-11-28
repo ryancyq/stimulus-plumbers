@@ -22,4 +22,26 @@ test.describe("code", () => {
     await input.fill("482913");
     await expect(field).toHaveScreenshot("filled.png");
   });
+
+  test("caret", async ({ page }) => {
+    const field = page.locator(
+      "#code-default [data-input-formatter-format-value='code']",
+    );
+    const input = field.getByRole("textbox", { name: "Verification code" });
+    await input.fill("482913");
+    await input.evaluate((element) => element.setSelectionRange(2, 2));
+    await page.waitForSelector("#code-default [data-caret]");
+    await expect(field).toHaveScreenshot("caret.png");
+  });
+
+  test("selected", async ({ page }) => {
+    const field = page.locator(
+      "#code-default [data-input-formatter-format-value='code']",
+    );
+    const input = field.getByRole("textbox", { name: "Verification code" });
+    await input.fill("482913");
+    await input.evaluate((element) => element.setSelectionRange(1, 3));
+    await page.waitForSelector("#code-default [data-selected]");
+    await expect(field).toHaveScreenshot("selected.png");
+  });
 });
