@@ -16,6 +16,39 @@ test("a pasted code with spaces keeps every digit", async ({ page }) => {
   await expect(input).toHaveValue("482913");
 });
 
+test("clicking a cell puts the caret before it", async ({ page }) => {
+  const section = page.locator("#code-default");
+  const input = section.getByRole("textbox", { name: "Verification code" });
+  const cells = section.locator("[data-input-code-target='cell']");
+
+  await input.fill("482913");
+  const cell = await cells.nth(2).boundingBox();
+  await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
+
+  await expect(cells.nth(2)).toHaveAttribute("data-caret", "");
+});
+
+test.describe("label click", () => {
+  test.skip(
+    ({ browserName }) => browserName === "firefox",
+    "Firefox selects the whole value when its label is clicked.",
+  );
+
+  test("clicking the label keeps the caret after the value", async ({
+    page,
+  }) => {
+    const section = page.locator("#code-default");
+    const input = section.getByRole("textbox", { name: "Verification code" });
+    const cells = section.locator("[data-input-code-target='cell']");
+
+    await input.fill("482");
+    await input.blur();
+    await section.locator("label").click({ position: { x: 5, y: 5 } });
+
+    await expect(cells.nth(3)).toHaveAttribute("data-caret", "");
+  });
+});
+
 test.describe("input method composition", () => {
   test.skip(
     ({ browserName }) => browserName !== "chromium",
