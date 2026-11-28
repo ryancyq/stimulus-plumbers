@@ -488,7 +488,6 @@ describe('InputFormatterController', () => {
     beforeEach(async () => {
       document.body.innerHTML = `
         <div data-controller="input-formatter" data-input-formatter-format-value="creditCard">
-          ${'<div data-input-formatter-target="cell"></div>'.repeat(16)}
           <input data-input-formatter-target="input" data-action="input->input-formatter#onInput" />
         </div>
       `;
@@ -497,13 +496,20 @@ describe('InputFormatterController', () => {
 
     const input = () => document.querySelector('[data-input-formatter-target="input"]');
 
-    it('dispatches filled for a valid creditCard value reaching its cells length', () => {
+    it('does not dispatch filled for a valid card number that can still grow', () => {
       const spy = vi.fn();
       document.querySelector('[data-controller="input-formatter"]').addEventListener('input-formatter:filled', spy);
       input().value = '4242424242424242';
       input().dispatchEvent(new Event('input', { bubbles: true }));
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('dispatches filled for a valid 15-digit Amex number', () => {
+      const spy = vi.fn();
+      document.querySelector('[data-controller="input-formatter"]').addEventListener('input-formatter:filled', spy);
+      input().value = '378282246310005';
+      input().dispatchEvent(new Event('input', { bubbles: true }));
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy.mock.calls[0][0].detail).toEqual({ value: '4242424242424242' });
     });
   });
 
@@ -683,7 +689,8 @@ describe('InputFormatterController', () => {
   describe('creditCard type with 4 grouped cells (one cell per group)', () => {
     beforeEach(async () => {
       document.body.innerHTML = `
-        <div data-controller="input-formatter" data-input-formatter-format-value="creditCard">
+        <div data-controller="input-formatter" data-input-formatter-format-value="creditCard"
+             data-input-formatter-groups-value="[4,4,4,4]">
           ${'<div data-input-formatter-target="cell"></div>'.repeat(4)}
           <input data-input-formatter-target="input" data-action="input->input-formatter#onInput" />
         </div>
