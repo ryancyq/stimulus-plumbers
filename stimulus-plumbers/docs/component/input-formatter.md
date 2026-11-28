@@ -21,15 +21,16 @@ Formats values written to an input element. Handles structured display formattin
 
 ## Methods
 
-| Method            | Wired via                                                                     | Description                                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format(value)`   | —                                                                             | Programmatic API — normalises, formats, writes to `input` target, dispatches `formatted`                                                     |
-| `onChange(event)` | `combobox-date:changed`, `combobox-time:changed`, `combobox-datetime:changed` | Event adapter — extracts `event.detail.value`, calls `format(value)`                                                                         |
-| `onPaste(event)`  | `clipboard:pasted`                                                            | Event adapter — normalises and validates pasted text; when valid, calls `format(value)` and cancels the event so the native paste is skipped |
-| `onInput(event)`  | `input` DOM event                                                             | Event adapter — re-formats from the input's current value                                                                                    |
-| `onFocus(event)`  | `focus` DOM event                                                             | Event adapter — redraws cells so the caret cell appears                                                                                      |
-| `onBlur(event)`   | `blur` DOM event                                                              | Event adapter — redraws cells so the caret cell clears                                                                                       |
-| `onFormReset()`   | `form:reset` on the input                                                     | Re-formats the restored value without dispatching `filled`                                                                                   |
+| Method                 | Wired via                                                                     | Description                                                                                                                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `format(value)`        | —                                                                             | Programmatic API — normalises, formats, writes to `input` target, dispatches `formatted`                                                                                                                           |
+| `onChange(event)`      | `combobox-date:changed`, `combobox-time:changed`, `combobox-datetime:changed` | Event adapter — extracts `event.detail.value`, calls `format(value)`                                                                                                                                               |
+| `onPaste(event)`       | `clipboard:pasted`                                                            | Event adapter — normalises and validates pasted text; when valid, calls `format(value)` and cancels the event so the native paste is skipped                                                                       |
+| `onInput(event)`       | `input` DOM event                                                             | Event adapter — re-formats from the input's current value; the caret stays after the same kept characters; with `beforeinput` wired, a deletion that removed only a separator removes the kept character beyond it |
+| `onBeforeinput(event)` | `beforeinput` DOM event                                                       | Event adapter — records the value, selection, and input type an edit starts from                                                                                                                                   |
+| `onFocus(event)`       | `focus` DOM event                                                             | Event adapter — redraws cells so the caret cell appears                                                                                                                                                            |
+| `onBlur(event)`        | `blur` DOM event                                                              | Event adapter — redraws cells so the caret cell clears                                                                                                                                                             |
+| `onFormReset()`        | `form:reset` on the input                                                     | Re-formats the restored value without dispatching `filled`                                                                                                                                                         |
 
 ## Dispatches
 
@@ -96,7 +97,7 @@ Formatter.register('iban', {
     autocomplete="one-time-code"
     inputmode="numeric"
     maxlength="6"
-    data-action="input->input-formatter#onInput focus->input-formatter#onFocus blur->input-formatter#onBlur form:reset->input-formatter#onFormReset"
+    data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput focus->input-formatter#onFocus blur->input-formatter#onBlur form:reset->input-formatter#onFormReset"
   />
 </div>
 ```
@@ -126,7 +127,7 @@ dash) are authored HTML, never inserted by the plumber — see
     autocomplete="cc-number"
     inputmode="numeric"
     maxlength="19"
-    data-action="input->input-formatter#onInput focus->input-formatter#onFocus blur->input-formatter#onBlur form:reset->input-formatter#onFormReset"
+    data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput focus->input-formatter#onFocus blur->input-formatter#onBlur form:reset->input-formatter#onFormReset"
   />
 </div>
 ```

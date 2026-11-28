@@ -93,6 +93,99 @@ describe('InputFormatterController', () => {
     });
   });
 
+  describe('caret after reformatting', () => {
+    let input;
+
+    beforeEach(async () => {
+      document.body.innerHTML = `
+        <div data-controller="input-formatter" data-input-formatter-format-value="creditCard">
+          <input type="text" data-input-formatter-target="input"
+                 data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput">
+        </div>
+      `;
+      await flush();
+      input = document.querySelector('input');
+      input.focus();
+    });
+
+    const type = (value, caret) => {
+      input.value = value;
+      input.setSelectionRange(caret, caret);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    it('stays after a digit inserted mid-number', () => {
+      type('42142 4242', 3);
+
+      expect(input.value).toBe('4214 2424 2');
+      expect(input.selectionStart).toBe(3);
+    });
+
+    it('moves past a separator the reformat inserts', () => {
+      type('42421 4242', 5);
+
+      expect(input.value).toBe('4242 1424 2');
+      expect(input.selectionStart).toBe(6);
+    });
+
+    const remove = (value, caret, inputType) => {
+      input.value = value;
+      input.setSelectionRange(caret, caret);
+      input.dispatchEvent(new InputEvent('beforeinput', { inputType, bubbles: true, cancelable: true }));
+      const at = inputType === 'deleteContentForward' ? caret : caret - 1;
+      input.setRangeText('', at, at + 1, 'end');
+      input.dispatchEvent(new InputEvent('input', { inputType, bubbles: true }));
+    };
+
+    it('deletes the digit after a separator that Delete reaches', () => {
+      remove('4242 4242', 4, 'deleteContentForward');
+
+      expect(input.value).toBe('4242 242');
+      expect(input.selectionStart).toBe(4);
+    });
+
+    it('keeps a currency amount whole when Backspace reaches a separator', async () => {
+      document.body.innerHTML = `
+        <div data-controller="input-formatter" data-input-formatter-format-value="currency">
+          <input type="text" data-input-formatter-target="input"
+                 data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput">
+        </div>
+      `;
+      await flush();
+      input = document.querySelector('input');
+      input.focus();
+
+      remove('$1,234.56', 3, 'deleteContentBackward');
+
+      expect(input.value).toBe('$1,234.56');
+      expect(input.selectionStart).toBe(2);
+    });
+
+    it('reformats a focused contenteditable target', async () => {
+      document.body.innerHTML = `
+        <div data-controller="input-formatter" data-input-formatter-format-value="creditCard">
+          <div contenteditable="true" tabindex="0" data-input-formatter-target="input"
+               data-action="input->input-formatter#onInput"></div>
+        </div>
+      `;
+      await flush();
+      const editable = document.querySelector('[contenteditable]');
+      editable.focus();
+
+      editable.textContent = '42424';
+      editable.dispatchEvent(new InputEvent('input', { bubbles: true }));
+
+      expect(editable.textContent).toBe('4242 4');
+    });
+
+    it('deletes the digit before a separator that Backspace reaches', () => {
+      remove('4242 4242', 5, 'deleteContentBackward');
+
+      expect(input.value).toBe('4244 242');
+      expect(input.selectionStart).toBe(3);
+    });
+  });
+
   describe('without an input target', () => {
     beforeEach(async () => {
       document.body.innerHTML = `<div data-controller="input-formatter"></div>`;
