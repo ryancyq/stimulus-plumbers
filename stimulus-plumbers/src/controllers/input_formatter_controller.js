@@ -95,7 +95,16 @@ export default class extends Controller {
   }
 
   onInput() {
-    this.format(this._value());
+    const origin = this._editOrigin;
+    this._editOrigin = null;
+    const [value, kept] = (origin && this._separatorDeletion(origin)) || [this._value(), this._keptBeforeCaret()];
+    this.format(value);
+    if (kept !== null && document.activeElement === this.inputTarget) this._placeCaret(kept);
+  }
+
+  onBeforeinput(event) {
+    const selection = this._selection();
+    this._editOrigin = selection && { ...selection, inputType: event.inputType };
   }
 
   // Reformats without dispatching `filled`.
@@ -121,6 +130,46 @@ export default class extends Controller {
   _value() {
     if (!this.hasInputTarget) return '';
     return this.inputTarget instanceof HTMLInputElement ? this.inputTarget.value : this.inputTarget.textContent;
+  }
+
+  _separatorDeletion({ raw, start, end, inputType = '' }) {
+    const forward = /^delete.*Forward$/.test(inputType);
+    const backward = /^delete.*Backward$/.test(inputType);
+    const after = this._value();
+    const value = this.formatter.normalize(raw);
+    const prefix = this.formatter.normalize(raw.slice(0, start));
+    if (!(forward || backward) || start !== end || after.length >= raw.length) return null;
+    if (this.formatter.normalize(after) !== value || !value.startsWith(prefix)) return null;
+
+    const removed = raw.length - after.length;
+    const kept = prefix.length;
+    if (forward && after === raw.slice(0, start) + raw.slice(start + removed)) {
+      return [value.slice(0, kept) + value.slice(kept + 1), kept];
+    }
+    if (backward && kept > 0 && after === raw.slice(0, start - removed) + raw.slice(start)) {
+      return [value.slice(0, kept - 1) + value.slice(kept), kept - 1];
+    }
+    return null;
+  }
+
+  _selection() {
+    if (!this.hasInputTarget || !(this.inputTarget instanceof HTMLInputElement)) return null;
+    const { value, selectionStart, selectionEnd } = this.inputTarget;
+    return selectionStart === null ? null : { raw: value, start: selectionStart, end: selectionEnd };
+  }
+
+  _keptBeforeCaret() {
+    if (!this.formatter || !this.hasInputTarget || document.activeElement !== this.inputTarget) return null;
+    if (!(this.inputTarget instanceof HTMLInputElement)) return null;
+    const { selectionStart, value } = this.inputTarget;
+    return selectionStart === null ? null : this.formatter.normalize(value.slice(0, selectionStart)).length;
+  }
+
+  _placeCaret(kept) {
+    const { value } = this.inputTarget;
+    let offset = 0;
+    while (offset < value.length && this.formatter.normalize(value.slice(0, offset)).length < kept) offset += 1;
+    this.inputTarget.setSelectionRange(offset, offset);
   }
 
   _writeFormatted(raw) {

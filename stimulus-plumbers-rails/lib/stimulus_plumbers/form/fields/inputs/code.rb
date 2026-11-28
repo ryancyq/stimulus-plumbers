@@ -8,6 +8,7 @@ module StimulusPlumbers
           STIMULUS_CONTROLLER  = "input-formatter"
           STIMULUS_ACTION      = [
             "input->#{STIMULUS_CONTROLLER}#onInput",
+            "beforeinput->#{STIMULUS_CONTROLLER}#onBeforeinput",
             "focus->#{STIMULUS_CONTROLLER}#onFocus",
             "blur->#{STIMULUS_CONTROLLER}#onBlur",
             "form:reset->#{STIMULUS_CONTROLLER}#onFormReset"
