@@ -41,28 +41,18 @@ Formats values written to an input element. Handles structured display formattin
 
 ## Formatters
 
-| `type`         | Description                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `"plain"`      | No-op — passes the value through unchanged                                                                         |
-| `"creditCard"` | Spaces digits at the `groups` breaks; `#### #### #### ####` without `groups`                                       |
-| `"phone"`      | Formats as a local phone number                                                                                    |
-| `"currency"`   | Locale-aware thousands separator and decimal places                                                                |
-| `"date"`       | Locale-aware date string                                                                                           |
-| `"time"`       | Locale-aware time string                                                                                           |
-| `"datetime"`   | Locale-aware date and time of a `YYYY-MM-DDTHH:MM` value, on the wall clock                                        |
-| `"code"`       | Charset-filtered fixed-length codes (OTP, PIN); options `{ charset: "digits"\|"letters"\|"alphanumeric", length }` |
+`format` names a [built-in formatter](../plumber/formatter.md#built-in-types) or one added with [`Formatter.register`](../plumber/formatter.md#custom-formatters); the formatter doc says what each does. `options` takes:
 
-Custom formatters can be registered at runtime:
-
-```js
-import { Formatter } from '@stimulus-plumbers/controllers';
-
-Formatter.register('iban', {
-  normalize: (raw) => raw.replace(/\s/g, '').toUpperCase(),
-  validate: (value) => /^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(value),
-  format: (value) => value.replace(/(.{4})/g, '$1 ').trim(),
-});
-```
+| `format`       | `options` keys                                                  |
+| -------------- | --------------------------------------------------------------- |
+| `"plain"`      | —                                                               |
+| `"creditCard"` | `groups`, `separator`                                           |
+| `"phone"`      | —                                                               |
+| `"currency"`   | `locale`, `currency`, `fractionDigits`                          |
+| `"date"`       | `locale`, `timeZone`, `year`, `month`, `day`                    |
+| `"time"`       | `locale` and Intl options such as `hourCycle` or `timeStyle`    |
+| `"datetime"`   | `locale` and Intl options such as `dateStyle` or `timeStyle`    |
+| `"code"`       | `charset` (`"digits"`, `"letters"`, `"alphanumeric"`), `length` |
 
 ## Examples
 
