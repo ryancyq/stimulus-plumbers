@@ -38,6 +38,15 @@ export const CodeFormatter = {
   },
 
   /**
+   * @param {string} _value - Canonical value from normalize()
+   * @param {Object} [opts={}] - Options
+   * @returns {number}
+   */
+  filledLength(_value, opts = {}) {
+    return opts.length ?? 0;
+  },
+
+  /**
    * Codes display as-is — CharacterCells handles visual chunking.
    * @param {string} value - Canonical value from normalize()
    * @returns {string}

@@ -80,6 +80,15 @@ export const CreditCardFormatter = {
   },
 
   /**
+   * @param {string} value - Canonical value from normalize()
+   * @param {{ groups?: number[] }} [options]
+   * @returns {number}
+   */
+  filledLength(value, options = {}) {
+    return givenGroups(options) || AMEX_PREFIX.test(value) ? maxDigits(value, options) : 0;
+  },
+
+  /**
    * e.g. '4242424242424242' → '4242 4242 4242 4242'; '378282246310005' → '3782 822463 10005'
    * @param {string} value - Canonical value from normalize()
    * @param {{ groups?: number[], separator?: string }} [options]
