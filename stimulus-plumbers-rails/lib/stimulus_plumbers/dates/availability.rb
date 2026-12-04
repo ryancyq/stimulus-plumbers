@@ -18,8 +18,6 @@ module StimulusPlumbers
       )
         @min               = min && parse_date!(min, :min)
         @max               = max && parse_date!(max, :max)
-        raise ArgumentError, "min is after max" if @min && @max && @min > @max
-
         @disabled_dates    = disabled_dates.map { |value| parse_date!(value, :disabled_dates) }
         @disabled_weekdays = validate_integers!(disabled_weekdays, 0..6, :disabled_weekdays)
         @disabled_months   = validate_integers!(disabled_months, 1..12, :disabled_months)
