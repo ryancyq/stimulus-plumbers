@@ -5,6 +5,7 @@ import {
   addYears,
   compareDate,
   availabilityErrors,
+  availabilityWarnings,
   daysBetween,
   dateKey,
   daysInMonth,
@@ -86,6 +87,11 @@ describe.each(ZONES)('date core in %s', (zone) => {
   it.each(availability.invalid)('reports unusable availability: $name', ({ availability: rules, option }) => {
     const [error = null] = availabilityErrors(rules);
     expect(error && error.split(' ')[0]).toBe(option);
+  });
+
+  it('lists a min after max as a warning', () => {
+    expect(availabilityWarnings({ min: '2026-09-20', max: '2026-09-01' })).toEqual(['min is after max']);
+    expect(availabilityWarnings({ min: '2026-09-01', max: '2026-09-20' })).toEqual([]);
   });
 
   it.each(focus.cases)('focuses per D4: $name', (testCase) => {
