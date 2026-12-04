@@ -130,12 +130,15 @@ export function availabilityErrors(availability = {}) {
   const errors = [];
   if (min != null && !parseDateKey(min)) errors.push('min must be a date key');
   if (max != null && !parseDateKey(max)) errors.push('max must be a date key');
-  if (parseDateKey(min) && parseDateKey(max) && min > max) errors.push('min is after max');
   if (!disabledDates.every(parseDateKey)) errors.push('disabledDates must be date keys');
   if (!integers(disabledWeekdays, 0, 6)) errors.push('disabledWeekdays must be integers 0–6');
   if (!integers(disabledMonths, 1, 12)) errors.push('disabledMonths must be integers 1–12');
   if (!integers(disabledYears, 1, 9999)) errors.push('disabledYears must be integers 1–9999');
   return errors;
+}
+
+export function availabilityWarnings({ min, max } = {}) {
+  return parseDateKey(min) && parseDateKey(max) && min > max ? ['min is after max'] : [];
 }
 
 export function focusDate({ dates, selected, today, displayed, availability }) {

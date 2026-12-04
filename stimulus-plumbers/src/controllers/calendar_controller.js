@@ -5,6 +5,7 @@ import {
   addMonths,
   addYears,
   availabilityErrors,
+  availabilityWarnings,
   dateKey,
   daysBetween,
   focusDate,
@@ -61,8 +62,11 @@ export default class extends Controller {
     this.connection = new AbortController();
     document.addEventListener('turbo:before-cache', () => this._clearNavigation(), { signal: this.connection.signal });
 
-    const errors = availabilityErrors(this._availability());
+    const availability = this._availability();
+    const errors = availabilityErrors(availability);
     if (errors.length) console.error(`CalendarController has invalid availability: ${errors.join('; ')}.`);
+    const warnings = availabilityWarnings(availability);
+    if (warnings.length) console.warn(`CalendarController offers no date: ${warnings.join('; ')}.`);
   }
 
   disconnect() {

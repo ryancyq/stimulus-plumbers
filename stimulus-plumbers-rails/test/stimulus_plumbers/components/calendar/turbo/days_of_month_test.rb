@@ -68,6 +68,13 @@ class CalendarTurboDaysOfMonthTest < ActionView::TestCase
     assert_no_css doc, "[data-date='2026-09-14'][aria-disabled]"
   end
 
+  def test_a_min_after_max_leaves_every_day_unavailable
+    doc = render_month(min: "2026-09-20", max: "2026-09-01")
+
+    assert_no_css doc, "button[data-date]:not([aria-disabled='true'])"
+    assert_no_css doc, "button[data-date][tabindex='0']"
+  end
+
   def test_adjacent_month_days_are_empty_cells_unless_shown
     hidden = render_month
     shown  = render_month(show_other_months: true)
