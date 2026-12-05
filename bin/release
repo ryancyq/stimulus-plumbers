@@ -103,7 +103,6 @@ unless skip?("rails")
   run! "cp #{File.join(ROOT, "ARIA.md")} #{rails_vendor}/"
 
   run! "bin/bump-version #{VERSION}",              dir: rails_dir
-  run! "bundle exec rake rubocop:autocorrect_all", dir: rails_dir
   run! "bundle exec rake build:manifest",          dir: rails_dir
   run! "bundle exec rake build",                   dir: rails_dir
 
@@ -127,7 +126,6 @@ unless skip?("tailwind")
   tailwind_dir = File.join(ROOT, "stimulus-plumbers-tailwind")
 
   run! "bin/bump-version #{VERSION}",              dir: tailwind_dir
-  run! "bundle exec rake rubocop:autocorrect_all", dir: tailwind_dir
   run! "bundle exec rake build",                   dir: tailwind_dir
 
   unless SKIP_PUBLISH
