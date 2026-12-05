@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
@@ -110,6 +111,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.npm.outputs.commit-sha }}
 
       # before the publishing credentials exist
@@ -132,7 +134,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4
+          ruby-version: "3.4"
           bundler-cache: true
           working-directory: stimulus-plumbers-rails
 
@@ -184,6 +186,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.rubygem-rails.outputs.commit-sha }}
 
       # before the publishing credentials exist
@@ -197,7 +200,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4
+          ruby-version: "3.4"
           bundler-cache: true
           working-directory: stimulus-plumbers-tailwind
 
@@ -245,11 +248,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.rubygem-tailwind.outputs.commit-sha }}
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4
+          ruby-version: "3.4"
           bundler-cache: true
           working-directory: stimulus-plumbers-mcp
 
