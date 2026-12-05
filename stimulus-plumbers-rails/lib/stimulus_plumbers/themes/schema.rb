@@ -99,14 +99,14 @@ module StimulusPlumbers
         combobox_trigger:            {}.freeze,
         combobox_trigger_icon:       {}.freeze,
         combobox_trigger_group:      {}.freeze,
-        combobox_option:             { disabled: { default: false, validate: Ranges::BOOL } }.freeze,
+        combobox_option:             {}.freeze,
         combobox_option_description: {}.freeze,
         combobox_option_group:       {}.freeze,
         combobox_option_group_label: {}.freeze,
         combobox_listbox:            {}.freeze,
         combobox_status:             {}.freeze,
         combobox_time:               {}.freeze,
-        combobox_time_drum:          { type: { default: :unit, validate: %i[unit meridiem] } }.freeze
+        combobox_time_column:        { type: { default: :unit, validate: %i[unit meridiem] } }.freeze
       }.freeze
 
       FORM = {

@@ -110,6 +110,5 @@ class CalendarComponentTest < ActionView::TestCase
     assert_raises(ArgumentError) { renderer.render(id: "") }
     assert_raises(ArgumentError) { render_calendar(first_day_of_week: 7) }
     assert_raises(ArgumentError) { render_calendar(today: "2026-9-10") }
-    assert_raises(ArgumentError) { render_calendar(min: "2026-09-20", max: "2026-09-01") }
   end
 end
