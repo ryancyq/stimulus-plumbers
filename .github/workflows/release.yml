@@ -2,7 +2,7 @@ name: Release
 run-name: Release stimulus-plumbers ${{ inputs.version }}
 concurrency:
   group: release
-  cancel-in-progress: true
+  cancel-in-progress: false # a cancelled chain leaves some packages published
 
 on:
   workflow_dispatch:
@@ -18,6 +18,7 @@ env:
 jobs:
   npm:
     name: Publish @stimulus-plumbers/controllers to NPM
+    if: github.ref == 'refs/heads/main' # the jobs after it skip with it
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -109,15 +110,11 @@ jobs:
         run: cp -r stimulus-plumbers/dist/. stimulus-plumbers-rails/app/assets/javascripts/stimulus-plumbers
         working-directory: ${{ github.workspace }}
 
-      # Must precede setup-ruby --bundler-cache so bundle regenerates lockfiles
-      - run: rm Gemfile.lock
-      - run: rm gemfiles/*.gemfile.lock
-
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.4
-          bundler: latest
           bundler-cache: true
+          working-directory: stimulus-plumbers-rails
 
       - uses: rubygems/configure-rubygems-credentials@v2.1.0
 
@@ -168,14 +165,11 @@ jobs:
           fetch-depth: 0
           ref: ${{ needs.rubygem-rails.outputs.commit-sha }}
 
-      # Must precede setup-ruby --bundler-cache
-      - run: rm Gemfile.lock
-
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.4
-          bundler: latest
           bundler-cache: true
+          working-directory: stimulus-plumbers-tailwind
 
       - uses: rubygems/configure-rubygems-credentials@v2.1.0
 
@@ -222,14 +216,11 @@ jobs:
           fetch-depth: 0
           ref: ${{ needs.rubygem-tailwind.outputs.commit-sha }}
 
-      # Must precede setup-ruby --bundler-cache
-      - run: rm Gemfile.lock
-
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: 3.4
-          bundler: latest
           bundler-cache: true
+          working-directory: stimulus-plumbers-mcp
 
       - uses: rubygems/configure-rubygems-credentials@v2.1.0
 
