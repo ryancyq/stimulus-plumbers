@@ -116,7 +116,7 @@ jobs:
           bundler-cache: true
           working-directory: stimulus-plumbers-rails
 
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
 
       - name: Build + Publish
         run: bin/release "$VERSION" --only rails --no-git
@@ -171,7 +171,7 @@ jobs:
           bundler-cache: true
           working-directory: stimulus-plumbers-tailwind
 
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
 
       - name: Build + Publish
         run: bin/release "$VERSION" --only tailwind --no-git
@@ -222,7 +222,7 @@ jobs:
           bundler-cache: true
           working-directory: stimulus-plumbers-mcp
 
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
 
       - name: Build + Publish
         run: bin/release "$VERSION" --only mcp --no-git
