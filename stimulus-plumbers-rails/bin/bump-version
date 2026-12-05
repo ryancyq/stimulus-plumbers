@@ -19,6 +19,14 @@ output = <<~RUBY
 RUBY
 
 File.write(OUTPUT_FILE, output)
-system("bundle > /dev/null")
+
+# the gems of this repo are locked by path and released together at one version,
+# edit the locked versions instead of resolving the bundle again
+LOCKED_VERSION = %r{^(\s+stimulus_plumbers(?:_tailwind|_mcp)? )\(\d[^)]*\)$}
+
+Dir[File.expand_path("../{Gemfile.lock,gemfiles/*.gemfile.lock}", __dir__)].each do |lockfile|
+  locked = File.read(lockfile)
+  File.write(lockfile, locked.gsub(LOCKED_VERSION) { "#{Regexp.last_match(1)}(#{VERSION})" })
+end
 
 puts VERSION
