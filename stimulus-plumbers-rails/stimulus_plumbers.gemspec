@@ -27,7 +27,8 @@ Gem::Specification.new do |spec|
     end
   end
   # app/ and vendor/ may contain untracked build artifacts (e.g. compiled JS dist)
-  untracked = Dir.glob("{app,vendor}/**/*", base: __dir__).reject { |f| File.directory?(File.join(__dir__, f)) }
+  untracked = Dir.glob("{app,vendor}/**/*", base: __dir__)
+                 .reject { |f| f.start_with?("vendor/bundle/") || File.directory?(File.join(__dir__, f)) }
   spec.files = (tracked + untracked).uniq
 
   spec.require_paths = ["lib"]

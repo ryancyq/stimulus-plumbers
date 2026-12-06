@@ -36,6 +36,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
+
+      - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: stimulus-plumbers/cliff.toml
+          args: --tag stimulus-plumbers/v${{ env.VERSION }}
+        env:
+          OUTPUT: stimulus-plumbers/CHANGELOG.md
+          GITHUB_REPO: ${{ github.repository }}
 
       - uses: actions/setup-node@v7
         with:
@@ -46,26 +55,29 @@ jobs:
 
       - run: npm ci
 
-      - name: Build + Publish
-        run: bin/release "$VERSION" --only npm --no-git
+      # the npm token is only given to the publish step
+      - name: Build
+        run: bin/release "$VERSION" --only npm --no-git --no-publish
         working-directory: ${{ github.workspace }}
+
+      # a rerun after a failed commit finds the package already published
+      - name: Publish
+        run: |
+          if npm view "@stimulus-plumbers/controllers@$VERSION" version | grep -q .; then
+            echo "@stimulus-plumbers/controllers $VERSION is already published"
+          else
+            npm publish --provenance --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - uses: actions/upload-artifact@v7
         with:
           name: stimulus-plumbers-dist
+          overwrite: true
           path: |
             stimulus-plumbers/dist/
             stimulus-plumbers-rails/vendor/controller/
-
-      - uses: orhun/git-cliff-action@v4
-        with:
-          config: stimulus-plumbers/cliff.toml
-          args: --tag stimulus-plumbers/v${{ env.VERSION }}
-        env:
-          OUTPUT: stimulus-plumbers/CHANGELOG.md
-          GITHUB_REPO: ${{ github.repository }}
 
       - uses: ryancyq/github-signed-commit@v1
         id: commit
@@ -99,7 +111,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.npm.outputs.commit-sha }}
+
+      # before the publishing credentials exist
+      - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: stimulus-plumbers-rails/cliff.toml
+          args: --tag stimulus-plumbers-rails/v${{ env.VERSION }}
+        env:
+          OUTPUT: stimulus-plumbers-rails/CHANGELOG.md
+          GITHUB_REPO: ${{ github.repository }}
 
       - uses: actions/download-artifact@v8
         with:
@@ -112,23 +134,24 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4
+          ruby-version: "3.4"
           bundler-cache: true
           working-directory: stimulus-plumbers-rails
 
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
-
-      - name: Build + Publish
-        run: bin/release "$VERSION" --only rails --no-git
+      - name: Build
+        run: bin/release "$VERSION" --only rails --no-git --no-publish
         working-directory: ${{ github.workspace }}
 
-      - uses: orhun/git-cliff-action@v4
-        with:
-          config: stimulus-plumbers-rails/cliff.toml
-          args: --tag stimulus-plumbers-rails/v${{ env.VERSION }}
-        env:
-          OUTPUT: stimulus-plumbers-rails/CHANGELOG.md
-          GITHUB_REPO: ${{ github.repository }}
+      - uses: rubygems/configure-rubygems-credentials@dc5a8d8553e6ee01fc26761a49e99e733d17954a # v2.1.0
+
+      # a rerun after a failed commit finds the gem already published
+      - name: Publish
+        run: |
+          if curl -sf "https://rubygems.org/api/v2/rubygems/stimulus_plumbers/versions/$VERSION.json" > /dev/null; then
+            echo "stimulus_plumbers $VERSION is already published"
+          else
+            gem push "pkg/stimulus_plumbers-$VERSION.gem"
+          fi
 
       - uses: ryancyq/github-signed-commit@v1
         id: commit
@@ -163,27 +186,38 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.rubygem-rails.outputs.commit-sha }}
 
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 3.4
-          bundler-cache: true
-          working-directory: stimulus-plumbers-tailwind
-
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
-
-      - name: Build + Publish
-        run: bin/release "$VERSION" --only tailwind --no-git
-        working-directory: ${{ github.workspace }}
-
-      - uses: orhun/git-cliff-action@v4
+      # before the publishing credentials exist
+      - uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
           config: stimulus-plumbers-tailwind/cliff.toml
           args: --tag stimulus-plumbers-tailwind/v${{ env.VERSION }}
         env:
           OUTPUT: stimulus-plumbers-tailwind/CHANGELOG.md
           GITHUB_REPO: ${{ github.repository }}
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: stimulus-plumbers-tailwind
+
+      - name: Build
+        run: bin/release "$VERSION" --only tailwind --no-git --no-publish
+        working-directory: ${{ github.workspace }}
+
+      - uses: rubygems/configure-rubygems-credentials@dc5a8d8553e6ee01fc26761a49e99e733d17954a # v2.1.0
+
+      # a rerun after a failed commit finds the gem already published
+      - name: Publish
+        run: |
+          if curl -sf "https://rubygems.org/api/v2/rubygems/stimulus_plumbers_tailwind/versions/$VERSION.json" > /dev/null; then
+            echo "stimulus_plumbers_tailwind $VERSION is already published"
+          else
+            gem push "pkg/stimulus_plumbers_tailwind-$VERSION.gem"
+          fi
 
       - uses: ryancyq/github-signed-commit@v1
         id: commit
@@ -214,19 +248,29 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.rubygem-tailwind.outputs.commit-sha }}
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4
+          ruby-version: "3.4"
           bundler-cache: true
           working-directory: stimulus-plumbers-mcp
 
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
-
-      - name: Build + Publish
-        run: bin/release "$VERSION" --only mcp --no-git
+      - name: Build
+        run: bin/release "$VERSION" --only mcp --no-git --no-publish
         working-directory: ${{ github.workspace }}
+
+      - uses: rubygems/configure-rubygems-credentials@dc5a8d8553e6ee01fc26761a49e99e733d17954a # v2.1.0
+
+      # a rerun after a failed commit finds the gem already published
+      - name: Publish
+        run: |
+          if curl -sf "https://rubygems.org/api/v2/rubygems/stimulus_plumbers_mcp/versions/$VERSION.json" > /dev/null; then
+            echo "stimulus_plumbers_mcp $VERSION is already published"
+          else
+            gem push "pkg/stimulus_plumbers_mcp-$VERSION.gem"
+          fi
 
       - uses: ryancyq/github-signed-commit@v1
         env:
