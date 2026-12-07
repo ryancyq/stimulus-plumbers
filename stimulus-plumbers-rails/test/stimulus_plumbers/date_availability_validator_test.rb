@@ -64,10 +64,10 @@ class DateAvailabilityValidatorTest < ActiveSupport::TestCase
     assert_equal ["is invalid"], errors_for(nil, klass: klass)
   end
 
-  def test_a_time_is_read_as_its_date_in_the_time_zone
+  def test_a_time_is_read_as_its_date_by_its_own_clock
     Time.use_zone("Asia/Singapore") do
-      assert_equal ["must be 2026-09-01 or later"], errors_for(Time.utc(2026, 8, 31, 15, 59))
-      assert_empty errors_for(Time.utc(2026, 8, 31, 16, 0))
+      assert_equal ["must be 2026-09-01 or later"], errors_for(Time.utc(2026, 8, 31, 16, 0))
+      assert_empty errors_for(Time.zone.local(2026, 9, 1, 0, 0))
     end
   end
 
