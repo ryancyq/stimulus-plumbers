@@ -53,7 +53,7 @@ view and returns the URL. Without a URL, the control renders disabled, and a key
 | `disabled_years`    | `[]`                     | Unavailable years                                                                                                                           |
 | `**html_options`    | —                        | Forwarded to the container `<div>`                                                                                                          |
 
-Dates are a `Date`, a `YYYY-MM-DD` string, or a time, read as its date in `Time.zone`. An invalid
+Dates are a `Date`, a `YYYY-MM-DD` string, or a time, read as its date by its clock. An invalid
 `min`, `max`, or `disabled_*` and an invalid `today` raise `ArgumentError`; a `selected` that is not a date selects nothing. `min`, `max`, and `disabled_*`
 limit what the calendar offers
 ([JS `calendar`](../../../stimulus-plumbers/docs/component/calendar.md#calendar)); validate the
