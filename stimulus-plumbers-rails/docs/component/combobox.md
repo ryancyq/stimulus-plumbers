@@ -94,19 +94,19 @@ A read-only date input whose popover holds [`sp_calendar`](calendar.md); `combob
                      min: 120.years.ago.to_date, max: Date.current) %>
 ```
 
-| Option                         | Default          | Description                                                                             |
-| ------------------------------ | ---------------- | --------------------------------------------------------------------------------------- |
-| `name`                         | `nil`            | Hidden input name; submits `YYYY-MM-DD`                                                 |
-| `value`                        | `nil`            | `Date`, time, or `YYYY-MM-DD`; other text shows as is and selects nothing               |
-| `label` / `labelledby`         | `nil`            | Names the input; the popover is "Choose `label`" or `labelledby`                        |
-| `id`                           | generated        | Input id; the popover is `<id>_popover`, the calendar `<id>_calendar`                   |
-| `format`                       | `{}`             | `input-formatter` options, passed as given; `locale` defaults to `I18n.locale`          |
-| `open_on_focus`                | `true`           | Wires [`popover#onFocus`](../../../stimulus-plumbers/docs/component/popover.md#methods) |
-| `icon_leading`/`icon_trailing` | `nil`/`calendar` | Decorative icons                                                                        |
-| `trigger`                      | `{}`             | Attributes for the input                                                                |
-| `calendar`                     | `{}`             | [`sp_calendar`](calendar.md) `:stimulus` options (`displayed`, `today`, …)              |
-| `min`, `max`, `disabled_*`     | —                | Available dates, as in [`sp_calendar`](calendar.md)                                     |
-| `**html_options`               | —                | Forwarded to the wrapper `div`                                                          |
+| Option                         | Default          | Description                                                                                               |
+| ------------------------------ | ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `name`                         | `nil`            | Hidden input name; submits `YYYY-MM-DD`                                                                   |
+| `value`                        | `nil`            | `Date`, a time read as its date by its clock, or `YYYY-MM-DD`; other text shows as is and selects nothing |
+| `label` / `labelledby`         | `nil`            | Names the input; the popover is "Choose `label`" or `labelledby`                                          |
+| `id`                           | generated        | Input id; the popover is `<id>_popover`, the calendar `<id>_calendar`                                     |
+| `format`                       | `{}`             | `input-formatter` options, passed as given; `locale` defaults to `I18n.locale`                            |
+| `open_on_focus`                | `true`           | Wires [`popover#onFocus`](../../../stimulus-plumbers/docs/component/popover.md#methods)                   |
+| `icon_leading`/`icon_trailing` | `nil`/`calendar` | Decorative icons                                                                                          |
+| `trigger`                      | `{}`             | Attributes for the input                                                                                  |
+| `calendar`                     | `{}`             | [`sp_calendar`](calendar.md) `:stimulus` options (`displayed`, `today`, …)                                |
+| `min`, `max`, `disabled_*`     | —                | Available dates, as in [`sp_calendar`](calendar.md)                                                       |
+| `**html_options`               | —                | Forwarded to the wrapper `div`                                                                            |
 
 ```html
 <div
