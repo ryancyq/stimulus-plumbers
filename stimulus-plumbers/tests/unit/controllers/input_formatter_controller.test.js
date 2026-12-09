@@ -204,6 +204,173 @@ describe('InputFormatterController', () => {
     });
   });
 
+  describe('typing at the cap', () => {
+    const mount = async (format, options, value) => {
+      document.body.innerHTML = `
+        <div data-controller="input-formatter" data-input-formatter-format-value="${format}"
+             data-input-formatter-options-value='${options}'>
+          <input value="${value}" data-input-formatter-target="input"
+                 data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput compositionstart->input-formatter#onCompositionstart compositionend->input-formatter#onCompositionend">
+        </div>
+      `;
+      await flush();
+      document.querySelector('input').focus();
+    };
+
+    const input = () => document.querySelector('input');
+
+    const typeAt = (caret, data) => {
+      input().setSelectionRange(caret, caret);
+      input().dispatchEvent(
+        new InputEvent('beforeinput', { inputType: 'insertText', data, bubbles: true, cancelable: true })
+      );
+      input().setRangeText(data, caret, caret, 'end');
+      input().dispatchEvent(new InputEvent('input', { inputType: 'insertText', data, bubbles: true }));
+    };
+
+    const composeAt = (caret, data) => {
+      input().setSelectionRange(caret, caret);
+      input().dispatchEvent(new CompositionEvent('compositionstart', { data: '', bubbles: true }));
+      input().dispatchEvent(
+        new InputEvent('beforeinput', { inputType: 'insertCompositionText', data, isComposing: true, bubbles: true })
+      );
+      input().setRangeText(data, caret, caret, 'end');
+      input().dispatchEvent(
+        new InputEvent('input', { inputType: 'insertCompositionText', data, isComposing: true, bubbles: true })
+      );
+      const composing = input().value;
+      input().dispatchEvent(new CompositionEvent('compositionend', { data, bubbles: true }));
+      return composing;
+    };
+
+    it('replaces the code character after the caret', async () => {
+      await mount('code', '{"charset":"digits","length":6}', '482913');
+
+      typeAt(2, '7');
+
+      expect(input().value).toBe('487913');
+      expect(input().selectionStart).toBe(3);
+    });
+
+    it('inserts a character typed below the cap', async () => {
+      await mount('code', '{"charset":"digits","length":6}', '4829');
+
+      typeAt(2, '7');
+
+      expect(input().value).toBe('48729');
+      expect(input().selectionStart).toBe(3);
+    });
+
+    it('drops a character the formatter does not keep', async () => {
+      await mount('code', '{"charset":"digits","length":6}', '482913');
+
+      typeAt(2, 'a');
+
+      expect(input().value).toBe('482913');
+      expect(input().selectionStart).toBe(2);
+    });
+
+    it('ignores a character typed after a full code', async () => {
+      await mount('code', '{"charset":"digits","length":6}', '482913');
+
+      typeAt(6, '7');
+
+      expect(input().value).toBe('482913');
+      expect(input().selectionStart).toBe(6);
+    });
+
+    it('lets a 16-digit card number grow toward 19 digits', async () => {
+      await mount('creditCard', '{}', '4242 4242 4242 4242');
+
+      typeAt(2, '7');
+
+      expect(input().value).toBe('4274 2424 2424 2424 2');
+    });
+
+    it('replaces the Amex digit after the caret, past its separators', async () => {
+      await mount('creditCard', '{}', '3782 822463 10005');
+
+      typeAt(5, '9');
+
+      expect(input().value).toBe('3782 922463 10005');
+      expect(input().selectionStart).toBe(6);
+    });
+
+    it('leaves the value as composed until the composition ends', async () => {
+      await mount('code', '{"charset":"alphanumeric","length":6}', 'ABCDEF');
+
+      expect(composeAt(2, 'x')).toBe('ABxCDEF');
+    });
+
+    it('reformats a value that an edit without its beforeinput replaced', async () => {
+      await mount('code', '{"charset":"alphanumeric","length":6}', 'ABCDEF');
+      input().setSelectionRange(2, 2);
+      input().dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: 'x', bubbles: true }));
+
+      input().value = 'zzzzzzz';
+      input().dispatchEvent(new InputEvent('input', { inputType: 'insertReplacementText', bubbles: true }));
+
+      expect(input().value).toBe('ZZZZZZ');
+    });
+
+    it('reformats text inserted away from the caret as is', async () => {
+      await mount('code', '{"charset":"digits","length":6}', '482913');
+      input().setSelectionRange(1, 1);
+      input().dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertFromDrop', bubbles: true }));
+
+      input().setRangeText('77', 2, 2, 'end');
+      input().dispatchEvent(new InputEvent('input', { inputType: 'insertFromDrop', bubbles: true }));
+
+      expect(input().value).toBe('487729');
+    });
+
+    it('a commit after the composition ends leaves the replacement alone', async () => {
+      await mount('code', '{"charset":"alphanumeric","length":6}', 'ABCDEF');
+      composeAt(2, 'x');
+
+      input().dispatchEvent(
+        new InputEvent('beforeinput', { inputType: 'insertFromComposition', data: 'x', bubbles: true })
+      );
+      input().dispatchEvent(new InputEvent('input', { inputType: 'insertFromComposition', data: 'x', bubbles: true }));
+
+      expect(input().value).toBe('ABXDEF');
+      expect(input().selectionStart).toBe(3);
+    });
+
+    it('leaves the value and caret alone when a composition changes nothing', async () => {
+      await mount('creditCard', '{}', '4242 4242');
+      input().setSelectionRange(5, 5);
+      const onInput = vi.fn();
+      input().addEventListener('input', onInput);
+
+      input().dispatchEvent(new CompositionEvent('compositionstart', { data: '', bubbles: true }));
+      input().dispatchEvent(new CompositionEvent('compositionend', { data: '', bubbles: true }));
+
+      expect(input().value).toBe('4242 4242');
+      expect(input().selectionStart).toBe(5);
+      expect(onInput).not.toHaveBeenCalled();
+    });
+
+    it('ends a composition with an input event that carries the reformatted value', async () => {
+      await mount('code', '{"charset":"alphanumeric","length":6}', 'ABCDEF');
+      const values = [];
+      input().addEventListener('input', () => values.push(input().value));
+
+      composeAt(2, 'x');
+
+      expect(values).toEqual(['ABxCDEF', 'ABXDEF']);
+    });
+
+    it('replaces the code character after the caret with a composed one', async () => {
+      await mount('code', '{"charset":"alphanumeric","length":6}', 'ABCDEF');
+
+      composeAt(2, 'x');
+
+      expect(input().value).toBe('ABXDEF');
+      expect(input().selectionStart).toBe(3);
+    });
+  });
+
   describe('without an input target', () => {
     beforeEach(async () => {
       document.body.innerHTML = `<div data-controller="input-formatter"></div>`;
@@ -220,6 +387,10 @@ describe('InputFormatterController', () => {
 
     it('does not throw when no input target', () => {
       expect(() => getController().format('test')).not.toThrow();
+    });
+
+    it('ends a composition without an input target', () => {
+      expect(() => getController().onCompositionend()).not.toThrow();
     });
   });
 

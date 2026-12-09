@@ -9,6 +9,8 @@ module StimulusPlumbers
           STIMULUS_ACTION      = [
             "input->#{STIMULUS_CONTROLLER}#onInput",
             "beforeinput->#{STIMULUS_CONTROLLER}#onBeforeinput",
+            "compositionstart->#{STIMULUS_CONTROLLER}#onCompositionstart",
+            "compositionend->#{STIMULUS_CONTROLLER}#onCompositionend",
             "form:reset->#{STIMULUS_CONTROLLER}#onFormReset"
           ].join(" ").freeze
           DEFAULT_AUTOCOMPLETE = "cc-number"

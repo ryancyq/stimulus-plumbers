@@ -15,3 +15,30 @@ test("a pasted code with spaces keeps every digit", async ({ page }) => {
 
   await expect(input).toHaveValue("482913");
 });
+
+test.describe("input method composition", () => {
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "CDP input method events are Chromium-only.",
+  );
+
+  test("a composed character replaces the one after the caret in a full code", async ({
+    page,
+  }) => {
+    const input = page
+      .locator("#code-default")
+      .getByRole("textbox", { name: "Verification code" });
+    const cdp = await page.context().newCDPSession(page);
+
+    await input.fill("482913");
+    await input.evaluate((element) => element.setSelectionRange(2, 2));
+    await cdp.send("Input.imeSetComposition", {
+      text: "7",
+      selectionStart: 1,
+      selectionEnd: 1,
+    });
+    await cdp.send("Input.insertText", { text: "7" });
+
+    await expect(input).toHaveValue("487913");
+  });
+});
