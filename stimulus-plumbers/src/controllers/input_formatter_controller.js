@@ -46,18 +46,30 @@ export default class extends Controller {
     this.format(value);
   }
 
-  onInput() {
-    if (!this.formatter) return;
-    const origin = this._editOrigin;
-    this._editOrigin = null;
-    const [value, kept] = (origin && this._separatorDeletion(origin)) || [this.readValue(), this._keptBeforeCaret()];
-    const focused = this.hasInputTarget && document.activeElement === this.inputTarget;
-    this._writeFormatted(value, focused ? kept : null);
+  onInput(event) {
+    if (!this.formatter || event?.isComposing) return;
+    this._applyEdit();
   }
 
   onBeforeinput(event) {
+    if (event.isComposing) return;
     const selection = this._selection();
     this._editOrigin = selection && { ...selection, inputType: event.inputType };
+  }
+
+  onCompositionstart() {
+    this._editOrigin = this._selection();
+  }
+
+  onCompositionend() {
+    if (!this.formatter) return;
+    if (this.readValue() === this._editOrigin?.raw) {
+      this._editOrigin = null;
+      return;
+    }
+    this._applyEdit();
+    // The input events during the composition carried the composed text, not this value.
+    if (this.hasInputTarget) this.inputTarget.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   // Reformats without dispatching `filled`.
@@ -69,6 +81,37 @@ export default class extends Controller {
   readValue() {
     if (!this.hasInputTarget) return '';
     return this.inputTarget instanceof HTMLInputElement ? this.inputTarget.value : this.inputTarget.textContent;
+  }
+
+  // At the cap, inserted characters replace the ones after the caret; a deletion of only a separator
+  // deletes the kept character beyond it.
+  _applyEdit() {
+    const origin = this._editOrigin;
+    this._editOrigin = null;
+    const edited = origin && (this._capReplacement(origin) || this._separatorDeletion(origin));
+    const [value, kept] = edited || [this.readValue(), this._keptBeforeCaret()];
+    const focused = this.hasInputTarget && document.activeElement === this.inputTarget;
+    this._writeFormatted(value, focused ? kept : null);
+  }
+
+  // Only for text inserted at the recorded caret; anything else reformats as is.
+  _capReplacement({ raw, start, end }) {
+    const after = this.readValue();
+    if (
+      start !== end ||
+      after.length <= raw.length ||
+      !after.startsWith(raw.slice(0, start)) ||
+      !after.endsWith(raw.slice(end))
+    ) {
+      return null;
+    }
+    const value = this.formatter.normalize(raw);
+    const added = this.formatter.normalize(after.slice(start, start + after.length - raw.length));
+    if (added === '' || this.formatter.normalize(value + added) !== value) return null;
+
+    const kept = this.formatter.normalize(raw.slice(0, start)).length;
+    if (kept >= value.length) return [value, value.length];
+    return [value.slice(0, kept) + added + value.slice(kept + added.length), kept + added.length];
   }
 
   // A deletion that removed only characters normalize drops, such as a separator, removes the
