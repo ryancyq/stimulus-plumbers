@@ -19,14 +19,21 @@ Formats values written to an input element. Handles structured display formattin
 
 ## Methods
 
-| Method                 | Wired via                                                                     | Description                                                                                                                                                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `format(value)`        | —                                                                             | Programmatic API — normalises, formats, writes to `input` target, dispatches `formatted`                                                                                                                           |
-| `onChange(event)`      | `combobox-date:changed`, `combobox-time:changed`, `combobox-datetime:changed` | Event adapter — extracts `event.detail.value`, calls `format(value)`                                                                                                                                               |
-| `onPaste(event)`       | `clipboard:pasted`                                                            | Event adapter — normalises and validates pasted text; when valid, calls `format(value)` and cancels the event so the native paste is skipped                                                                       |
-| `onInput(event)`       | `input` DOM event                                                             | Event adapter — re-formats from the input's current value; the caret stays after the same kept characters; with `beforeinput` wired, a deletion that removed only a separator removes the kept character beyond it |
-| `onBeforeinput(event)` | `beforeinput` DOM event                                                       | Event adapter — records the value, selection, and input type an edit starts from                                                                                                                                   |
-| `onFormReset()`        | `form:reset` on the input                                                     | Re-formats the restored value without dispatching `filled`                                                                                                                                                         |
+| Method                 | Wired via                                                                     | Description                                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format(value)`        | —                                                                             | Programmatic API — normalises, formats, writes to `input` target, dispatches `formatted`                                                     |
+| `onChange(event)`      | `combobox-date:changed`, `combobox-time:changed`, `combobox-datetime:changed` | Event adapter — extracts `event.detail.value`, calls `format(value)`                                                                         |
+| `onPaste(event)`       | `clipboard:pasted`                                                            | Event adapter — normalises and validates pasted text; when valid, calls `format(value)` and cancels the event so the native paste is skipped |
+| `onInput(event)`       | `input` DOM event                                                             | Event adapter — re-formats from the input's value, unless an input method is composing; the caret stays after the same kept characters       |
+| `onBeforeinput(event)` | `beforeinput` DOM event                                                       | Event adapter — records the value, selection, and input type an edit starts from, unless an input method is composing                        |
+| `onCompositionstart()` | `compositionstart` DOM event                                                  | Event adapter — records the value and selection a composition starts from                                                                    |
+| `onCompositionend()`   | `compositionend` DOM event                                                    | Event adapter — re-formats the composed value as `onInput` does and dispatches `input`, unless the composition changed nothing               |
+| `onFormReset()`        | `form:reset` on the input                                                     | Re-formats the restored value without dispatching `filled`                                                                                   |
+
+With `beforeinput` wired:
+
+- Characters inserted at the caret of a value at the formatter's cap replace the ones after it.
+- A deletion of only a separator also deletes the kept character beyond it.
 
 ## Dispatches
 
@@ -63,7 +70,7 @@ Formats values written to an input element. Handles structured display formattin
   data-input-formatter-target="input"
   data-input-formatter-format-value="creditCard"
   data-input-formatter-options-value='{"separator":"-"}'
-  data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput form:reset->input-formatter#onFormReset"
+  data-action="input->input-formatter#onInput beforeinput->input-formatter#onBeforeinput compositionstart->input-formatter#onCompositionstart compositionend->input-formatter#onCompositionend form:reset->input-formatter#onFormReset"
 />
 ```
 
