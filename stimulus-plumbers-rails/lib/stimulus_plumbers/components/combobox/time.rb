@@ -92,7 +92,7 @@ module StimulusPlumbers
         def column_attrs(name, selected)
           merge_html_options(
             theme.resolve(:combobox_listbox),
-            theme.resolve(:combobox_time_drum, type: name == "meridiem" ? :meridiem : :unit),
+            theme.resolve(:combobox_time_column, type: name == "meridiem" ? :meridiem : :unit),
             {
               role:     "listbox",
               tabindex: "0",
