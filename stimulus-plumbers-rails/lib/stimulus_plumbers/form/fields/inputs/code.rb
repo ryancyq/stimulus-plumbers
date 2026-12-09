@@ -10,6 +10,8 @@ module StimulusPlumbers
           STIMULUS_ACTION      = [
             "input->#{FORMATTER_CONTROLLER}#onInput",
             "beforeinput->#{FORMATTER_CONTROLLER}#onBeforeinput",
+            "compositionstart->#{FORMATTER_CONTROLLER}#onCompositionstart",
+            "compositionend->#{FORMATTER_CONTROLLER}#onCompositionend",
             "form:reset->#{FORMATTER_CONTROLLER}#onFormReset",
             *%w[focus blur select selectionchange keyup].map { |event| "#{event}->#{CODE_CONTROLLER}#draw" }
           ].join(" ").freeze

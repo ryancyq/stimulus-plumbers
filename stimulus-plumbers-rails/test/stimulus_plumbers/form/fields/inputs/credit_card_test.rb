@@ -32,6 +32,8 @@ class CreditCardTest < ActionView::TestCase
 
     assert_includes actions, "input->input-formatter#onInput"
     assert_includes actions, "beforeinput->input-formatter#onBeforeinput"
+    assert_includes actions, "compositionstart->input-formatter#onCompositionstart"
+    assert_includes actions, "compositionend->input-formatter#onCompositionend"
     assert_includes actions, "form:reset->input-formatter#onFormReset"
   end
 

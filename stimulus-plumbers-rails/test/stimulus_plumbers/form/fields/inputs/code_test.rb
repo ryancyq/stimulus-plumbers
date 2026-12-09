@@ -88,6 +88,8 @@ class CodeTest < ActionView::TestCase
 
     assert_includes actions, "input->input-formatter#onInput"
     assert_includes actions, "beforeinput->input-formatter#onBeforeinput"
+    assert_includes actions, "compositionstart->input-formatter#onCompositionstart"
+    assert_includes actions, "compositionend->input-formatter#onCompositionend"
     %w[focus blur select selectionchange keyup].each { |event| assert_includes actions, "#{event}->input-code#draw" }
   end
 
