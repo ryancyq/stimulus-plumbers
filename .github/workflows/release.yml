@@ -55,7 +55,6 @@ jobs:
 
       - run: npm ci
 
-      # the npm token is only given to the publish step
       - name: Build
         run: bin/release "$VERSION" --only npm --no-git --no-publish
         working-directory: ${{ github.workspace }}
@@ -68,8 +67,6 @@ jobs:
           else
             npm publish --provenance --access public
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - uses: actions/upload-artifact@v7
         with:
