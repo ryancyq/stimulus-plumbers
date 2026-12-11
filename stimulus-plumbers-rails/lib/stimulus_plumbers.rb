@@ -19,6 +19,8 @@ require_relative "stimulus_plumbers/plumber/options/choice"
 require_relative "stimulus_plumbers/password/requirements"
 require_relative "stimulus_plumbers/dates"
 require_relative "stimulus_plumbers/dates/availability"
+require_relative "stimulus_plumbers/times"
+require_relative "stimulus_plumbers/times/availability"
 
 # -- UI components --
 require_relative "stimulus_plumbers/components/icon"
@@ -90,6 +92,7 @@ require_relative "stimulus_plumbers/components/combobox/temporal"
 require_relative "stimulus_plumbers/components/combobox/temporal/trigger"
 require_relative "stimulus_plumbers/components/combobox/date"
 require_relative "stimulus_plumbers/components/combobox/time"
+require_relative "stimulus_plumbers/components/combobox/time/columns"
 
 # -- Form --
 require_relative "stimulus_plumbers/form/field"
