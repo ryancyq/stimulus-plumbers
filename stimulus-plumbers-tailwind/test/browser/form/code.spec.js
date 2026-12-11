@@ -1,0 +1,49 @@
+import { test, expect } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/form/code");
+  await page.waitForSelector("#code-default [data-controller~='input-code']");
+});
+
+test("clicking a cell puts the caret before it", async ({ page }) => {
+  const section = page.locator("#code-default");
+  const input = section.getByRole("textbox", { name: "Verification code" });
+  const cells = section.locator("[data-input-code-target='cell']");
+
+  await input.fill("482913");
+  const cell = await cells.nth(2).boundingBox();
+  await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
+
+  await expect(cells.nth(2)).toHaveAttribute("data-caret", "");
+
+  await page.keyboard.type("7");
+
+  await expect(input).toHaveValue("487913");
+});
+
+test.describe("input method composition", () => {
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "CDP input method events are Chromium-only.",
+  );
+
+  test("a composed character replaces the one after the caret in a full code", async ({
+    page,
+  }) => {
+    const input = page
+      .locator("#code-default")
+      .getByRole("textbox", { name: "Verification code" });
+    const cdp = await page.context().newCDPSession(page);
+
+    await input.fill("482913");
+    await input.evaluate((element) => element.setSelectionRange(2, 2));
+    await cdp.send("Input.imeSetComposition", {
+      text: "7",
+      selectionStart: 1,
+      selectionEnd: 1,
+    });
+    await cdp.send("Input.insertText", { text: "7" });
+
+    await expect(input).toHaveValue("487913");
+  });
+});
