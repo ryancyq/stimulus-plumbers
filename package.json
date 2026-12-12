@@ -7,7 +7,7 @@
     "docs:links": "node scripts/docs-links.mjs"
   },
   "devDependencies": {
-    "prettier": "^3.9.1"
+    "prettier": "^3.10.1"
   },
   "engines": {
     "node": ">=22.0.0"
