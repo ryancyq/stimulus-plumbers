@@ -6,7 +6,7 @@ export default class extends Controller {
 
   initialize() {
     this.onInput = this._syncClear.bind(this);
-    this.onEscape = this._handleEscape.bind(this);
+    this.onEscape = this._clearOnEscape.bind(this);
   }
 
   connect() {
@@ -39,7 +39,7 @@ export default class extends Controller {
     setHidden(this.clearTarget, this.inputTarget.value.length === 0);
   }
 
-  _handleEscape(event) {
+  _clearOnEscape(event) {
     if (event.key !== 'Escape') return;
     // An open combobox owns Escape.
     if (event.defaultPrevented || this.inputTarget.getAttribute('aria-expanded') === 'true') return;
