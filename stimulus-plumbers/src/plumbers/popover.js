@@ -25,7 +25,7 @@ export class Popover {
   #prefix;
   #connected;
   #lastSettledOpen;
-  #onBeforeToggle;
+  #onBeforetoggle;
   #onToggle;
 
   constructor(controller, options = {}) {
@@ -42,10 +42,10 @@ export class Popover {
       return;
     }
 
-    this.#onBeforeToggle = this.#handleBeforeToggle.bind(this);
+    this.#onBeforetoggle = this.#handleBeforetoggle.bind(this);
     this.#onToggle = this.#handleToggle.bind(this);
 
-    this.#panel.addEventListener('beforetoggle', this.#onBeforeToggle);
+    this.#panel.addEventListener('beforetoggle', this.#onBeforetoggle);
     this.#panel.addEventListener('toggle', this.#onToggle);
   }
 
@@ -82,13 +82,13 @@ export class Popover {
   disconnect() {
     if (!this.#connected || !this.#panel) return;
 
-    this.#panel.removeEventListener('beforetoggle', this.#onBeforeToggle);
+    this.#panel.removeEventListener('beforetoggle', this.#onBeforetoggle);
     this.#panel.removeEventListener('toggle', this.#onToggle);
     this.#connected = false;
     this.#lastSettledOpen = null;
     this.#controller = null;
     this.#panel = null;
-    this.#onBeforeToggle = null;
+    this.#onBeforetoggle = null;
     this.#onToggle = null;
   }
 
@@ -105,7 +105,7 @@ export class Popover {
     return event && event.source != null ? event.source : null;
   }
 
-  #handleBeforeToggle(event) {
+  #handleBeforetoggle(event) {
     if (event.newState !== 'open') return;
 
     const lifecycleEvent = this.#dispatch('before-open', { source: this.#sourceFrom(event) }, true);
