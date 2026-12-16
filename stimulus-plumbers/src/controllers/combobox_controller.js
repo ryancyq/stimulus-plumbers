@@ -79,12 +79,12 @@ export default class extends Controller {
     // External show/hide.
     panel.addEventListener(
       'combobox:opened',
-      (event) => event.target === panel && !this.expanded && this._afterOpen('none'),
+      (event) => event.target === panel && !this.expanded && this._panelOpened('none'),
       { signal }
     );
     panel.addEventListener(
       'combobox:closed',
-      (event) => event.target === panel && this.expanded && this._afterClose(),
+      (event) => event.target === panel && this.expanded && this._panelClosed(),
       {
         signal,
       }
@@ -94,7 +94,7 @@ export default class extends Controller {
   panelTargetDisconnected(panel) {
     if (this.panelElement !== panel) return;
 
-    if (this.expanded) this._afterClose();
+    if (this.expanded) this._panelClosed();
     this._disposePopover();
   }
 
@@ -278,17 +278,17 @@ export default class extends Controller {
     if (this.expanded || !this.popover || !this._hasResults()) return;
 
     this.popover.show(this.triggerTarget);
-    if (this.popover.open) this._afterOpen(initial);
+    if (this.popover.open) this._panelOpened(initial);
   }
 
   _closePanel() {
     if (!this.expanded) return;
 
-    this._afterClose();
+    this._panelClosed();
     this.popover?.hide();
   }
 
-  _afterOpen(initial) {
+  _panelOpened(initial) {
     this.expanded = true;
     setExpanded(this.triggerTarget, true);
 
@@ -316,7 +316,7 @@ export default class extends Controller {
   }
 
   // Runs synchronously.
-  _afterClose() {
+  _panelClosed() {
     this.expanded = false;
     this.openListeners?.abort();
     this.openListeners = null;
