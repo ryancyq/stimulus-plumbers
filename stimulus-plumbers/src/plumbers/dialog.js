@@ -30,15 +30,15 @@ export class Dialog {
   #focusRestoreTarget;
   #focusRestoreToken;
   #supportsClosedBy;
-  #onBeforeToggle;
+  #onBeforetoggle;
   #onToggle;
   #onCancel;
   #onClose;
-  #onPointerDown;
-  #onPointerUp;
-  #onPointerCancel;
-  #onKeyDown;
-  #onPopoverBeforeToggle;
+  #onPointerdown;
+  #onPointerup;
+  #onPointercancel;
+  #onKeydown;
+  #onPopoverBeforetoggle;
   #pointerDownTarget;
   #pointerDownId;
   #openPopovers;
@@ -70,33 +70,33 @@ export class Dialog {
     this.#supportsClosedBy = 'closedBy' in this.#element;
     if (!this.#element.hasAttribute('closedby')) this.#element.setAttribute('closedby', 'closerequest');
 
-    this.#onBeforeToggle = this.#handleBeforeToggle.bind(this);
+    this.#onBeforetoggle = this.#handleBeforetoggle.bind(this);
     this.#onToggle = this.#handleToggle.bind(this);
     this.#onCancel = this.#handleCancel.bind(this);
     this.#onClose = this.#handleClose.bind(this);
-    this.#onPointerDown = this.#handlePointerDown.bind(this);
-    this.#onPointerUp = this.#handlePointerUp.bind(this);
-    this.#onPointerCancel = this.#handlePointerCancel.bind(this);
-    this.#onKeyDown = this.#handleKeyDown.bind(this);
-    this.#onPopoverBeforeToggle = this.#handlePopoverBeforeToggle.bind(this);
+    this.#onPointerdown = this.#handlePointerdown.bind(this);
+    this.#onPointerup = this.#handlePointerup.bind(this);
+    this.#onPointercancel = this.#handlePointercancel.bind(this);
+    this.#onKeydown = this.#handleKeydown.bind(this);
+    this.#onPopoverBeforetoggle = this.#handlePopoverBeforetoggle.bind(this);
     this.#pointerDownTarget = null;
     this.#pointerDownId = null;
     this.#openPopovers = [];
 
-    this.#element.addEventListener('beforetoggle', this.#onBeforeToggle);
+    this.#element.addEventListener('beforetoggle', this.#onBeforetoggle);
     this.#element.addEventListener('toggle', this.#onToggle);
     this.#element.addEventListener('cancel', this.#onCancel);
     this.#element.addEventListener('close', this.#onClose);
     // beforetoggle is synchronous and does not bubble; capture sees popovers inside the dialog.
-    this.#element.addEventListener('beforetoggle', this.#onPopoverBeforeToggle, true);
+    this.#element.addEventListener('beforetoggle', this.#onPopoverBeforetoggle, true);
     // Document-level so Escape is seen when focus is stranded on the body.
-    document.addEventListener('keydown', this.#onKeyDown);
+    document.addEventListener('keydown', this.#onKeydown);
 
     // closedby="any" needs a pointer fallback on engines without closedBy.
     if (!this.#supportsClosedBy) {
-      this.#element.addEventListener('pointerdown', this.#onPointerDown);
-      this.#element.addEventListener('pointerup', this.#onPointerUp);
-      this.#element.addEventListener('pointercancel', this.#onPointerCancel);
+      this.#element.addEventListener('pointerdown', this.#onPointerdown);
+      this.#element.addEventListener('pointerup', this.#onPointerup);
+      this.#element.addEventListener('pointercancel', this.#onPointercancel);
     }
   }
 
@@ -212,17 +212,17 @@ export class Dialog {
   disconnect() {
     if (!this.#connected || !this.#element) return;
 
-    this.#element.removeEventListener('beforetoggle', this.#onBeforeToggle);
+    this.#element.removeEventListener('beforetoggle', this.#onBeforetoggle);
     this.#element.removeEventListener('toggle', this.#onToggle);
     this.#element.removeEventListener('cancel', this.#onCancel);
     this.#element.removeEventListener('close', this.#onClose);
-    this.#element.removeEventListener('beforetoggle', this.#onPopoverBeforeToggle, true);
-    document.removeEventListener('keydown', this.#onKeyDown);
+    this.#element.removeEventListener('beforetoggle', this.#onPopoverBeforetoggle, true);
+    document.removeEventListener('keydown', this.#onKeydown);
 
     if (!this.#supportsClosedBy) {
-      this.#element.removeEventListener('pointerdown', this.#onPointerDown);
-      this.#element.removeEventListener('pointerup', this.#onPointerUp);
-      this.#element.removeEventListener('pointercancel', this.#onPointerCancel);
+      this.#element.removeEventListener('pointerdown', this.#onPointerdown);
+      this.#element.removeEventListener('pointerup', this.#onPointerup);
+      this.#element.removeEventListener('pointercancel', this.#onPointercancel);
     }
 
     this.#connected = false;
@@ -264,7 +264,7 @@ export class Dialog {
     return event?.defaultPrevented === true || event === false;
   }
 
-  #handleBeforeToggle(event) {
+  #handleBeforetoggle(event) {
     if (event.newState && event.newState !== 'open') return;
     if (!this.#opening && this.#cycleComplete) this.#resetCycle();
     if (!this.#opening) this.#rememberFocusTarget(event.source);
@@ -413,7 +413,7 @@ export class Dialog {
     });
   }
 
-  #handlePopoverBeforeToggle(event) {
+  #handlePopoverBeforetoggle(event) {
     const popover = event.target;
     if (popover === this.#element || !popover.hasAttribute('popover')) return;
 
@@ -422,7 +422,7 @@ export class Dialog {
   }
 
   // WebKit closes an open popover and its modal dialog on one Escape; close only the popover.
-  #handleKeyDown(event) {
+  #handleKeydown(event) {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !this.open) return;
 
     const target = event.target;
@@ -448,7 +448,7 @@ export class Dialog {
     );
   }
 
-  #handlePointerDown(event) {
+  #handlePointerdown(event) {
     if (!this.open || this.#closedBy() !== 'any' || event.target !== this.#element) {
       this.#pointerDownTarget = null;
       this.#pointerDownId = null;
@@ -459,7 +459,7 @@ export class Dialog {
     this.#pointerDownId = this.#pointerDownTarget ? event.pointerId : null;
   }
 
-  #handlePointerUp(event) {
+  #handlePointerup(event) {
     const target = this.#pointerDownTarget;
     const pointerId = this.#pointerDownId;
     this.#pointerDownTarget = null;
@@ -472,7 +472,7 @@ export class Dialog {
     this.dismiss();
   }
 
-  #handlePointerCancel() {
+  #handlePointercancel() {
     this.#pointerDownTarget = null;
     this.#pointerDownId = null;
   }
