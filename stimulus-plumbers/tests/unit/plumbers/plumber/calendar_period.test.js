@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { neighbour, neighbourYear, unitKey, weekStart } from '../../../../src/plumbers/plumber/calendar_period';
+import { cellKey, neighbour, neighbourYear, weekStart } from '../../../../src/plumbers/plumber/calendar_period';
 
 describe('calendar period', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -25,8 +25,8 @@ describe('calendar period', () => {
   });
 
   it('maps a date to the cell of each view', () => {
-    expect(unitKey('2026-09-15', 'month')).toBe('2026-09-15');
-    expect(unitKey('2026-09-15', 'year')).toBe('2026-09-01');
-    expect(unitKey('2026-09-15', 'decade')).toBe('2026-01-01');
+    expect(cellKey('2026-09-15', 'month')).toBe('2026-09-15');
+    expect(cellKey('2026-09-15', 'year')).toBe('2026-09-01');
+    expect(cellKey('2026-09-15', 'decade')).toBe('2026-01-01');
   });
 });

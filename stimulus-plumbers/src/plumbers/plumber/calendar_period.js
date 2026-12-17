@@ -57,7 +57,7 @@ export function viewName(view) {
 }
 
 // A date key as the view's cell key: itself, its month, or its year.
-export function unitKey(key, view) {
+export function cellKey(key, view) {
   if (!key) return null;
   if (view === 'year') return `${key.slice(0, 7)}-01`;
   return view === 'decade' ? `${key.slice(0, 4)}-01-01` : key;
@@ -176,7 +176,7 @@ function control(templates) {
 function focusKey(period, keys, { selected, today, displayed }, view) {
   const enabled = keys.filter((key) => key && period.navigable(key) && !period.disabled(key));
   return (
-    [selected, today, displayed].map((key) => unitKey(key, view)).find((key) => enabled.includes(key)) ?? enabled[0]
+    [selected, today, displayed].map((key) => cellKey(key, view)).find((key) => enabled.includes(key)) ?? enabled[0]
   );
 }
 
@@ -186,7 +186,7 @@ export function renderPeriod(grid, options) {
   const period = views[view](options);
   const templates = options.templates ?? {};
   const focus = focusKey(period, period.rows.flat(), options, view);
-  const today = unitKey(options.today, view);
+  const today = cellKey(options.today, view);
 
   const head = [];
   if (view === 'month') {
