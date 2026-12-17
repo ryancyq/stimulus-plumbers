@@ -49,7 +49,7 @@ module StimulusPlumbers
             configuration.availability.month_disabled?(date.year, date.month) || period_url(date).nil?
           end
 
-          def unit(date)
+          def cell(date)
             date.beginning_of_month
           end
         end

@@ -12,11 +12,11 @@ import {
   parseDateKey,
 } from '../date';
 import {
+  cellKey,
   neighbour,
   neighbourYear,
   renderPeriod,
   todayKey,
-  unitKey,
   viewName,
   weekStart,
   zoomIn,
@@ -416,9 +416,9 @@ export default class extends Controller {
     console.warn(`CalendarController expected one cell with tabindex="0"; found ${stops.length}.`);
     const focus = focusDate({
       dates: enabled.map((control) => control.dataset.date),
-      selected: unitKey(this.selectedValue, grid.dataset.view),
+      selected: cellKey(this.selectedValue, grid.dataset.view),
       today: grid.querySelector('[aria-current="date"]')?.dataset.date ?? null,
-      displayed: unitKey(grid.dataset.displayed, grid.dataset.view),
+      displayed: cellKey(grid.dataset.displayed, grid.dataset.view),
     });
     controls.forEach((control) => (control.tabIndex = control.dataset.date === focus ? 0 : -1));
   }

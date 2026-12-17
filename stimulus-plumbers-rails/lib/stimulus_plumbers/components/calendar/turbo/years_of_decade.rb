@@ -51,7 +51,7 @@ module StimulusPlumbers
             configuration.availability.year_disabled?(date.year) || period_url(date).nil?
           end
 
-          def unit(date)
+          def cell(date)
             date.beginning_of_year
           end
 

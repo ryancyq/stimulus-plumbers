@@ -42,7 +42,7 @@ module StimulusPlumbers
           private
 
           def candidates
-            [configuration.selected, configuration.today, configuration.displayed].compact.map { |date| unit(date) }
+            [configuration.selected, configuration.today, configuration.displayed].compact.map { |date| cell(date) }
           end
 
           def grid_attrs
@@ -74,10 +74,10 @@ module StimulusPlumbers
           end
 
           def render_cell(date, focus)
-            cell = theme.resolve(:calendar_cell)
-            return template.content_tag(:td, nil, **cell) unless navigable?(date)
+            theme_attrs = theme.resolve(:calendar_cell)
+            return template.content_tag(:td, nil, **theme_attrs) unless navigable?(date)
 
-            template.content_tag(:td, **merge_html_options(cell, cell_attrs(date))) do
+            template.content_tag(:td, **merge_html_options(theme_attrs, cell_attrs(date))) do
               render_control(date, date == focus ? 0 : -1)
             end
           end
@@ -119,7 +119,7 @@ module StimulusPlumbers
           end
 
           def current?(date)
-            unit(configuration.today) == date
+            cell(configuration.today) == date
           end
 
           def navigable?(date)
@@ -130,7 +130,7 @@ module StimulusPlumbers
             false
           end
 
-          def unit(date)
+          def cell(date)
             date
           end
         end
