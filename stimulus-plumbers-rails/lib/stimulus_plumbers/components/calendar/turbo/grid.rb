@@ -42,7 +42,7 @@ module StimulusPlumbers
           private
 
           def candidates
-            [configuration.selected, configuration.today, configuration.displayed].compact.map { |date| unit(date) }
+            [configuration.selected, configuration.today, configuration.displayed].compact.map { |date| cell(date) }
           end
 
           def grid_attrs
@@ -119,7 +119,7 @@ module StimulusPlumbers
           end
 
           def current?(date)
-            unit(configuration.today) == date
+            cell(configuration.today) == date
           end
 
           def navigable?(date)
@@ -130,7 +130,7 @@ module StimulusPlumbers
             false
           end
 
-          def unit(date)
+          def cell(date)
             date
           end
         end
