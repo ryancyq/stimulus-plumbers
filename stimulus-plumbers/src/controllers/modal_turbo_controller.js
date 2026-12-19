@@ -26,7 +26,7 @@ export default class extends Controller {
     this._pendingClear = null;
     this._closingAfterSubmit = false;
     this._connected = true;
-    this._onBeforeCache = this._beforeCache.bind(this);
+    this._onBeforeCache = this._closeForCache.bind(this);
     this._onModalOpening = this._modalOpening.bind(this);
     this._onModalOpened = this._modalOpened.bind(this);
     document.addEventListener('turbo:before-cache', this._onBeforeCache);
@@ -126,7 +126,7 @@ export default class extends Controller {
     });
   }
 
-  _beforeCache() {
+  _closeForCache() {
     if (!this._configured) return;
 
     this._cancelPendingClear();

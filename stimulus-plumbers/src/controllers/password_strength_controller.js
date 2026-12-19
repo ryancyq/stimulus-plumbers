@@ -56,15 +56,15 @@ export default class extends Controller {
     return this.hasInputTarget ? this.inputTarget.value : '';
   }
 
-  drawRules(rules) {
+  _drawRules(rules) {
     this.ruleTargets.forEach((target) => {
       const satisfied = !!rules[target.dataset.rule];
       if (target.dataset.satisfied !== String(satisfied)) target.dataset.satisfied = String(satisfied);
-      this.drawIcons(target, satisfied);
+      this._drawIcons(target, satisfied);
     });
   }
 
-  drawIcons(target, satisfied) {
+  _drawIcons(target, satisfied) {
     // Targets are controller-scoped, so this.checkIconTargets would return every rule's
     // icons flat. Query within the rule element instead.
     const check = target.querySelector('[data-password-strength-target="checkIcon"]');
@@ -91,7 +91,7 @@ export default class extends Controller {
     if (this.hasMeterTarget && this.meterTarget.dataset.progressCurrentValue !== `${value}`) {
       this.meterTarget.dataset.progressCurrentValue = `${value}`;
     }
-    this.drawRules(rules);
+    this._drawRules(rules);
     if (this.hasLevelTarget && this._shownLabel() !== this._label(level)) {
       this.levelTarget.textContent = this._label(level);
     }
