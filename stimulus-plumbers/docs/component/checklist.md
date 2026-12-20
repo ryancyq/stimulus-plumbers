@@ -45,4 +45,4 @@ The select-all checkbox also recomputes when items are added or removed and afte
 </div>
 ```
 
-Disabled items (`disabled` attribute) are excluded from both aggregation and bulk toggling — the controller filters them out via `enabledItems()`. `indeterminate` is a JS-only property with no HTML attribute; it is set on connect and after every change, never rendered server-side.
+Disabled items (`disabled` attribute) are excluded from both aggregation and bulk toggling. `indeterminate` is a JS-only property with no HTML attribute; it is set on connect and after every change, never rendered server-side.

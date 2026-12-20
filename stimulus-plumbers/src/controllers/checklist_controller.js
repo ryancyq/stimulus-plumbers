@@ -41,7 +41,7 @@ export default class extends Controller {
   }
 
   toggleAll(checked) {
-    this.enabledItems()
+    this._enabledItems()
       .filter((item) => item.checked !== checked)
       .forEach((item) => {
         item.checked = checked;
@@ -53,13 +53,13 @@ export default class extends Controller {
 
   recompute() {
     if (!this.hasSelectAllTarget) return;
-    const items = this.enabledItems();
+    const items = this._enabledItems();
     const checkedCount = items.filter((item) => item.checked).length;
     this.selectAllTarget.checked = items.length > 0 && checkedCount === items.length;
     this.selectAllTarget.indeterminate = checkedCount > 0 && checkedCount < items.length;
   }
 
-  enabledItems() {
+  _enabledItems() {
     return this.itemTargets.filter((item) => !item.disabled);
   }
 
