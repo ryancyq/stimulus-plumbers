@@ -12,31 +12,31 @@ export default class extends Controller {
   connect() {
     attachFormatter(this, { type: this.formatValue, options: this.formatterOptions });
     this.attachCells();
-    this.primeFilledState();
-    this.format(this.readValue());
+    this._primeFilledState();
+    this.format(this._value());
   }
 
   formatValueChanged() {
     if (!this.formatter) return;
     attachFormatter(this, { type: this.formatValue, options: this.formatterOptions });
     this.attachCells();
-    this.primeFilledState();
-    this.format(this.readValue());
+    this._primeFilledState();
+    this.format(this._value());
   }
 
   optionsValueChanged() {
     if (!this.formatter) return;
     attachFormatter(this, { type: this.formatValue, options: this.formatterOptions });
     this.attachCells();
-    this.primeFilledState();
-    this.format(this.readValue());
+    this._primeFilledState();
+    this.format(this._value());
   }
 
   groupsValueChanged() {
     if (!this.formatter) return;
     attachFormatter(this, { type: this.formatValue, options: this.formatterOptions });
     this.attachCells();
-    this.format(this.readValue());
+    this.format(this._value());
   }
 
   onChange(event) {
@@ -49,7 +49,7 @@ export default class extends Controller {
   cellTargetConnected() {
     if (!this.formatter) return;
     this.attachCells();
-    this.drawCells(this.formatter.normalize(this.readValue()));
+    this.drawCells(this.formatter.normalize(this._value()));
   }
 
   format(value) {
@@ -95,21 +95,21 @@ export default class extends Controller {
   }
 
   onInput() {
-    this.format(this.readValue());
+    this.format(this._value());
   }
 
   // Reformats without dispatching `filled`.
   onFormReset() {
-    this.primeFilledState();
-    this.format(this.readValue());
+    this._primeFilledState();
+    this.format(this._value());
   }
 
   onFocus() {
-    this.drawCells(this.formatter?.normalize(this.readValue()) ?? '');
+    this.drawCells(this.formatter?.normalize(this._value()) ?? '');
   }
 
   onBlur() {
-    this.drawCells(this.formatter?.normalize(this.readValue()) ?? '');
+    this.drawCells(this.formatter?.normalize(this._value()) ?? '');
   }
 
   drawCells(value) {
@@ -118,7 +118,7 @@ export default class extends Controller {
     this.characterCells?.draw(value, { focused });
   }
 
-  readValue() {
+  _value() {
     if (!this.hasInputTarget) return '';
     return this.inputTarget instanceof HTMLInputElement ? this.inputTarget.value : this.inputTarget.textContent;
   }
@@ -140,7 +140,7 @@ export default class extends Controller {
     this.dispatch('formatted', { detail: { value: formatted } });
     this.drawCells(value);
 
-    const full = this.isFull(value);
+    const full = this._isFull(value);
     if (full && !this.wasFull) {
       this.dispatch('filled', { detail: { value } });
     }
@@ -151,7 +151,7 @@ export default class extends Controller {
    *  Prefers the attached CharacterCells' active() count — which already resolves
    *  groups/cell-count/override precedence (see attachCells()) — over the formatter's
    *  raw hint, since some hints (e.g. creditCard) have no fixed length of their own. */
-  isFull(value) {
+  _isFull(value) {
     const expected = this.characterCells?.active() ?? this.formatter?.cells()?.length ?? 0;
     return expected > 0 && value.length === expected && this.formatter.validate(value);
   }
@@ -159,7 +159,7 @@ export default class extends Controller {
   /** Records the current filled state without dispatching, so system-driven (re)draws
    *  — connect with a prefilled value, format/options changes — never fire `filled` on
    *  their own; only a subsequent user-driven transition into "full" does. */
-  primeFilledState() {
-    this.wasFull = this.isFull(this.formatter.normalize(this.readValue()));
+  _primeFilledState() {
+    this.wasFull = this._isFull(this.formatter.normalize(this._value()));
   }
 }

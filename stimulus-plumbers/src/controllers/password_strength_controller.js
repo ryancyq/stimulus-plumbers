@@ -26,22 +26,22 @@ export default class extends Controller {
   // Value callbacks also run on every connect, so they draw the first state: nothing over
   // server-rendered markup, the current input over a restored snapshot. Never announces.
   rulesValueChanged() {
-    this._draw(this.readValue());
+    this._draw(this._value());
   }
 
   optionsValueChanged() {
-    this._draw(this.readValue());
+    this._draw(this._value());
   }
 
   labelsValueChanged() {
-    this._draw(this.readValue());
+    this._draw(this._value());
   }
 
   // Draws at once; announces the level after a pause in typing, if it differs from the one
   // shown when the typing began.
   score() {
     this._announcedFrom ??= this._shownLabel();
-    this._draw(this.readValue());
+    this._draw(this._value());
     this._requestor.schedule(() => this._announce(), this.announceDelayValue);
   }
 
@@ -49,10 +49,10 @@ export default class extends Controller {
   onFormReset() {
     this._requestor.cancel();
     this._announcedFrom = null;
-    this._draw(this.readValue());
+    this._draw(this._value());
   }
 
-  readValue() {
+  _value() {
     return this.hasInputTarget ? this.inputTarget.value : '';
   }
 
@@ -79,7 +79,7 @@ export default class extends Controller {
   // Re-scores the input as it is now, so a password cleared without typing never announces
   // the level it had.
   _announce() {
-    const label = this._label(this._score(this.readValue()).level);
+    const label = this._label(this._score(this._value()).level);
     if (label !== this._announcedFrom) announce(label);
     this._announcedFrom = null;
   }
