@@ -38,7 +38,7 @@ module StimulusPlumbers
         def render_panel(panel_attrs)
           template.content_tag(:div, **panel_attrs) do
             Calendar.new(template).render(
-              id: "#{@id}_calendar", selected: @value, selectable: true, **@calendar, displayed: @calendar[:displayed] || @value
+              **@calendar, id: "#{@id}_calendar", selected: @value, selectable: true, displayed: @calendar[:displayed] || @value
             )
           end
         end
