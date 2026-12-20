@@ -120,7 +120,7 @@ Subclass `Themes::Base` and implement private `*_classes` methods for the keys y
 class MyTheme < StimulusPlumbers::Themes::Base
   private
 
-  def form_label_classes(hidden: false, **)
+  def form_field_label_classes(hidden: false, **)
     { classes: hidden ? "sr-only label" : "label" }
   end
 
