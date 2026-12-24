@@ -65,8 +65,8 @@ the heading is the grid's `aria-labelledby`.
 | `disabledYears`    | Array   | `[]`                             | Unavailable years                                                                                                              |
 
 Invalid `min`, `max`, or `disabled*` values and day or period cells without a date key are
-reported with `console.error`. `min`, `max`, and `disabled*` limit what the calendar offers: an
-unavailable `selected` date stays selected and cannot be selected, and the calendar never validates a value.
+reported with `console.error`. A `min` after `max` leaves every date unavailable and is reported with `console.warn`. `min`, `max`, and `disabled*` limit
+what the calendar offers: an unavailable `selected` date stays selected and cannot be selected, and the calendar never validates a value.
 
 **Actions**
 

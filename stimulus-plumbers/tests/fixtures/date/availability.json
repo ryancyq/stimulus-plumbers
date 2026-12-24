@@ -88,6 +88,14 @@
       "date": "2026-09-15",
       "availability": {},
       "expect": false
+    },
+    {
+      "date": "2026-09-10",
+      "availability": {
+        "min": "2026-09-20",
+        "max": "2026-09-01"
+      },
+      "expect": true
     }
   ],
   "invalid": [
@@ -111,14 +119,6 @@
         ]
       },
       "option": null
-    },
-    {
-      "name": "reversed range",
-      "availability": {
-        "min": "2026-09-20",
-        "max": "2026-09-01"
-      },
-      "option": "min"
     },
     {
       "name": "non-canonical min",
