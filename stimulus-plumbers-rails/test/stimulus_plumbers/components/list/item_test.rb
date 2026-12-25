@@ -53,7 +53,7 @@ class ListItemTest < ActionView::TestCase
     assert_includes doc.text, "Subtitle"
   end
 
-  def test_item_omits_text_group_when_no_title_or_description
+  def test_item_omits_content_when_no_title_or_description
     doc = parse_html(renderer.render { |item| item.with_icon_leading("home") })
 
     assert_no_css doc, "span span"

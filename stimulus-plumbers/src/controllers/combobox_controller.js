@@ -2,7 +2,7 @@ import { Controller } from '@hotwired/stimulus';
 import { attachPopover, isPopoverElement } from '../plumbers/popover';
 import { ensureId, isAriaDisabled, setExpanded, setHidden, setSelected } from '../accessibility/aria';
 import { ActiveDescendant } from '../accessibility/keyboard';
-import { fuzzyMatcher, matchContains, matchPrefix } from '../researcher';
+import { fuzzyMatcher, matchContains, matchPrefix } from '../matcher';
 
 const OPTION_SELECTOR = '[role="option"]';
 const MATCHERS = {
@@ -51,7 +51,7 @@ export default class extends Controller {
       { signal }
     );
     this.selection = { value: this.inputTarget.value, label: this._displayLabel() };
-    this._syncSelection();
+    this._markSelected(this._selectedOption());
     if (!this.hasPanelTarget)
       console.error('ComboboxController requires a panel target. Add data-combobox-target="panel".');
     if (this._isEditable() && !this.hasStatusTarget)
@@ -79,12 +79,12 @@ export default class extends Controller {
     // External show/hide.
     panel.addEventListener(
       'combobox:opened',
-      (event) => event.target === panel && !this.expanded && this._afterOpen('none'),
+      (event) => event.target === panel && !this.expanded && this._panelOpened('none'),
       { signal }
     );
     panel.addEventListener(
       'combobox:closed',
-      (event) => event.target === panel && this.expanded && this._afterClose(),
+      (event) => event.target === panel && this.expanded && this._panelClosed(),
       {
         signal,
       }
@@ -94,7 +94,7 @@ export default class extends Controller {
   panelTargetDisconnected(panel) {
     if (this.panelElement !== panel) return;
 
-    if (this.expanded) this._afterClose();
+    if (this.expanded) this._panelClosed();
     this._disposePopover();
   }
 
@@ -105,7 +105,7 @@ export default class extends Controller {
     const active = this.activeDescendant.active;
     if (!active) this.triggerTarget.removeAttribute('aria-activedescendant');
     if (this.expanded && !active) this.activeDescendant.clear();
-    else this._syncSelection(active);
+    else this._markSelected(active || this._selectedOption());
   }
 
   onKeydown(event) {
@@ -224,7 +224,7 @@ export default class extends Controller {
     this.selection.label = this._displayLabel();
     this._closePanel();
     this._resetFilter();
-    this._syncSelection();
+    this._markSelected(this._selectedOption());
   }
 
   onClick(event) {
@@ -264,7 +264,7 @@ export default class extends Controller {
     this.selection = { value, label };
     this.edited = false;
     if (this.expanded) this.activeDescendant.activate(option);
-    else this._syncSelection();
+    else this._markSelected(this._selectedOption());
     if (differs) {
       this.inputTarget.dispatchEvent(new Event('input', { bubbles: true }));
       this.inputTarget.dispatchEvent(new Event('change', { bubbles: true }));
@@ -278,17 +278,17 @@ export default class extends Controller {
     if (this.expanded || !this.popover || !this._hasResults()) return;
 
     this.popover.show(this.triggerTarget);
-    if (this.popover.open) this._afterOpen(initial);
+    if (this.popover.open) this._panelOpened(initial);
   }
 
   _closePanel() {
     if (!this.expanded) return;
 
-    this._afterClose();
+    this._panelClosed();
     this.popover?.hide();
   }
 
-  _afterOpen(initial) {
+  _panelOpened(initial) {
     this.expanded = true;
     setExpanded(this.triggerTarget, true);
 
@@ -316,7 +316,7 @@ export default class extends Controller {
   }
 
   // Runs synchronously.
-  _afterClose() {
+  _panelClosed() {
     this.expanded = false;
     this.openListeners?.abort();
     this.openListeners = null;
@@ -329,11 +329,10 @@ export default class extends Controller {
     }
     this.activeDescendant.clear();
     this._resetFilter();
-    this._syncSelection();
+    this._markSelected(this._selectedOption());
   }
 
-  _syncSelection(active = null) {
-    const selected = active || this._selectedOption();
+  _markSelected(selected) {
     this._allOptions().forEach((option) => setSelected(option, option === selected));
   }
 

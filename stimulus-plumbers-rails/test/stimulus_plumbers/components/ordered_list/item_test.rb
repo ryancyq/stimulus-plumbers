@@ -25,7 +25,7 @@ class OrderedListItemTest < ActionView::TestCase
     doc = parse_html(renderer.render("Row", id: "row-1"))
 
     assert_css doc, "li[data-reorderable-target~='handle']"
-    assert_css doc, "li[data-action*='reorderable#onPointerDown']"
+    assert_css doc, "li[data-action*='reorderable#onPointerdown']"
   end
 
   def test_handle_leading_wires_leading_span_not_li
@@ -66,7 +66,7 @@ class OrderedListItemTest < ActionView::TestCase
     assert_css doc, "a[data-reorderable-target='trigger'][href='/x']"
   end
 
-  def test_no_wrapper_or_trigger_target_without_url
+  def test_no_link_or_button_without_url
     doc = parse_html(renderer.render("Row", id: "row-1"))
 
     assert_no_css doc, "a"

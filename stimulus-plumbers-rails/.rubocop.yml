@@ -76,10 +76,13 @@ Metrics/ClassLength:
     - test/accessibility/components/popover/combobox_accessibility_test.rb
     - test/generators/**/*_test.rb
     - test/stimulus_plumbers/components/checklist_test.rb
+    - test/stimulus_plumbers/components/combobox/date_test.rb
+    - test/stimulus_plumbers/components/combobox/datetime_test.rb
     - test/stimulus_plumbers/components/combobox/time_test.rb
     - test/stimulus_plumbers/components/combobox_test.rb
     - test/stimulus_plumbers/components/link_test.rb
     - test/stimulus_plumbers/components/progress_bar_test.rb
+    - test/stimulus_plumbers/datetime_availability_validator_test.rb
     - test/stimulus_plumbers/form/**/*_test.rb
     - test/stimulus_plumbers/helpers/*_test.rb
     - test/stimulus_plumbers/plumber/*_test.rb
@@ -88,7 +91,6 @@ Metrics/ClassLength:
 Metrics/ModuleLength:
   Exclude:
     - lib/stimulus_plumbers/form/fields/inputs/code.rb
-    - lib/stimulus_plumbers/form/fields/inputs/credit_card.rb
     - lib/stimulus_plumbers/generators/css_entrypoint.rb
     - lib/stimulus_plumbers/plumber/renderer.rb
     - lib/stimulus_plumbers/themes/schema.rb
