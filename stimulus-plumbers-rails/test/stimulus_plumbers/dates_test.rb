@@ -13,11 +13,11 @@ class DatesTest < ActiveSupport::TestCase
     assert_same date, StimulusPlumbers::Dates.parse_key(date)
   end
 
-  def test_parse_key_reads_a_time_as_its_date_in_the_time_zone
+  def test_parse_key_reads_a_time_as_its_date_by_its_own_clock
     Time.use_zone("Asia/Singapore") do
-      assert_equal Date.new(2026, 11, 4), StimulusPlumbers::Dates.parse_key(DateTime.new(2026, 11, 3, 23, 30))
-      assert_equal Date.new(2026, 11, 4), StimulusPlumbers::Dates.parse_key(Time.utc(2026, 11, 3, 23, 30))
-      assert_equal Date.new(2026, 11, 3), StimulusPlumbers::Dates.parse_key(Time.zone.local(2026, 11, 3, 23, 30))
+      assert_equal Date.new(2026, 11, 3), StimulusPlumbers::Dates.parse_key(DateTime.new(2026, 11, 3, 23, 30))
+      assert_equal Date.new(2026, 11, 3), StimulusPlumbers::Dates.parse_key(Time.utc(2026, 11, 3, 23, 30))
+      assert_equal Date.new(2026, 11, 4), StimulusPlumbers::Dates.parse_key(Time.zone.local(2026, 11, 4, 7, 30))
     end
   end
 

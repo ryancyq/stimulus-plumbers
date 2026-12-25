@@ -68,6 +68,15 @@ class ComboboxDateTest < ActionView::TestCase
     assert_equal "2026-12-01", displayed.call(value: Date.new(2026, 9, 15), calendar: { displayed: "2026-12-01" })
   end
 
+  def test_calendar_options_keep_the_comboboxs_id_and_selection
+    calendar = render_date(value: Date.new(2026, 9, 15), calendar: { id: "other", selected: "2026-01-01", selectable: false })
+               .at_css("[data-controller='calendar']")
+
+    assert_equal "birthday_calendar", calendar["id"]
+    assert_equal "2026-09-15", calendar["data-calendar-selected-value"]
+    assert_equal "true", calendar["data-calendar-selectable-value"]
+  end
+
   def test_focus_click_and_keys_open_the_popover
     actions = render_date.at_css("input#birthday")["data-action"].split
 

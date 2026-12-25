@@ -76,10 +76,13 @@ Metrics/ClassLength:
     - test/accessibility/components/popover/combobox_accessibility_test.rb
     - test/generators/**/*_test.rb
     - test/stimulus_plumbers/components/checklist_test.rb
+    - test/stimulus_plumbers/components/combobox/date_test.rb
+    - test/stimulus_plumbers/components/combobox/datetime_test.rb
     - test/stimulus_plumbers/components/combobox/time_test.rb
     - test/stimulus_plumbers/components/combobox_test.rb
     - test/stimulus_plumbers/components/link_test.rb
     - test/stimulus_plumbers/components/progress_bar_test.rb
+    - test/stimulus_plumbers/datetime_availability_validator_test.rb
     - test/stimulus_plumbers/form/**/*_test.rb
     - test/stimulus_plumbers/helpers/*_test.rb
     - test/stimulus_plumbers/plumber/*_test.rb
