@@ -143,6 +143,43 @@ Labels and legends default to the text `f.label` renders: `helpers.label.<object
 
 The browser does not validate either read-only input: `required:` sets `aria-required` and a presence validator enforces it, and `min:`, `max:`, `step:`, and `disabled_*:` limit the dates and times offered, so validate the value in the model.
 
+**Server enforcement.** Give the field and the model's `date_availability:` or `time_availability:` validator the same options: a constant when they are static, or a method the validator names and the view spreads when they depend on the time or the record:
+
+```ruby
+class Booking < ApplicationRecord
+  HOURS = { min: "09:00", max: "17:00", step: 15 }.freeze
+
+  validates :starts_on, date_availability: :starts_on_availability
+  validates :starts_at, time_availability: HOURS
+
+  def starts_on_availability
+    { min: Date.current, disabled_weekdays: [0, 6] }
+  end
+end
+```
+
+```erb
+<%= f.field :starts_on, as: :date, **f.object.starts_on_availability %>
+<%= f.field :starts_at, as: :time, **Booking::HOURS %>
+```
+
+| Error             | Message                         | When                                                                              |
+| ----------------- | ------------------------------- | --------------------------------------------------------------------------------- |
+| `:invalid`        | Rails' "is invalid"             | Not a date or `YYYY-MM-DD`, or not a time or `HH:MM`                              |
+| `:too_early`      | "must be %{count} or later"     | Before `min`                                                                      |
+| `:too_late`       | "must be %{count} or earlier"   | After `max`; for a time, after the last one on `step:`                            |
+| `:outside_window` | "must be from %{min} to %{max}" | Outside a `min`–`max` that wraps past midnight, or after its last time on `step:` |
+| `:unavailable`    | "is not available"              | A date `disabled_*:` excludes, or any date when `min` is after `max`              |
+| `:step_mismatch`  | "must be %{before} or %{after}" | A time off `step:`, naming the times on either side                               |
+
+- A blank value passes; add `presence:` to require one.
+- A value that fails to cast to a date or time is `:invalid` when the model has `<attribute>_before_type_cast`, as Active Record does; otherwise it reads as blank.
+- Times are read by their clock without seconds; dates as in [`sp_calendar`](calendar.md).
+- `%{count}`, `%{min}`, `%{max}`, `%{before}`, and `%{after}` are `I18n.l` of the date, or the time in `stimulus_plumbers.availability.time_format`; a time error names only times the field offers.
+- `message:`, `strict:`, `if:`, `unless:`, and `on:` work as in Rails; `<kind>_availability: :name` is short for `{ with: :name }`, so put `message:` in that hash.
+- Unusable static options, a static date `min` after `max`, or a `with:` that is not a method name or has availability options beside it raise `ArgumentError` when the model loads; unusable options from a named method raise when the model validates.
+- The shared options suit `f.field as: :date` and `as: :time` only: `f.time_field` reads `step` in seconds.
+
 **Select** (`as: :select`) — select-only combobox ([`sp_combobox_dropdown`](combobox.md#sp_combobox_dropdown)) backed by `combobox`.
 
 | Option          | Values         | Default | Description                                                   |

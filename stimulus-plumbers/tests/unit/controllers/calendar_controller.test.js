@@ -538,10 +538,16 @@ describe('CalendarController', () => {
     });
   });
 
-  it('reports a min after max', async () => {
+  it('reports a min that is not a date key', async () => {
+    await render({ attrs: 'data-calendar-min-value="2026-9-20"' });
+
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('min must be a date key'));
+  });
+
+  it('warns when min is after max', async () => {
     await render({ attrs: 'data-calendar-min-value="2026-09-20" data-calendar-max-value="2026-09-01"' });
 
-    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('min is after max'));
+    expect(consoleWarn).toHaveBeenCalledWith(expect.stringContaining('min is after max'));
   });
 
   describe('stimulus mode', () => {
