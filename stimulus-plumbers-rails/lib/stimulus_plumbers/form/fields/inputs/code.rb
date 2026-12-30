@@ -20,7 +20,7 @@ module StimulusPlumbers
 
           def render_code_input(
             attribute,
-            html_opts,
+            input_attrs,
             opts,
             error,
             length: nil,
@@ -43,27 +43,27 @@ module StimulusPlumbers
               inputmode:    kwargs.delete(:inputmode) || (charset.to_sym == DEFAULT_CHARSET ? "numeric" : nil),
               kwargs:       kwargs
             }
-            render_code_field(attribute, html_opts, opts, config)
+            render_code_field(attribute, input_attrs, opts, config)
           end
 
-          def render_code_field(attribute, html_opts, opts, config)
-            overlay_options = merge_html_options(
+          def render_code_field(attribute, input_attrs, opts, config)
+            overlay_attrs = merge_html_options(
               theme.resolve(:form_field_input_code_overlay, error: config[:error]),
               opts,
-              html_opts
+              input_attrs
             )
-            wrapper_options = merge_html_options(
+            container_attrs = merge_html_options(
               theme.resolve(:form_field_input_code, error: config[:error]),
-              code_options(config)
+              code_stimulus_attrs(config)
             )
-            @template.content_tag(:div, **wrapper_options) do
+            @template.content_tag(:div, **container_attrs) do
               @template.safe_join(
-                [render_code_cells(config), code_input(attribute, overlay_options, config)]
+                [render_code_cells(config), code_input(attribute, overlay_attrs, config)]
               )
             end
           end
 
-          def code_options(config)
+          def code_stimulus_attrs(config)
             {
               data: {
                 controller:                    STIMULUS_CONTROLLER,
@@ -82,9 +82,9 @@ module StimulusPlumbers
             config[:groups].presence
           end
 
-          def code_input(attribute, html_opts, config)
-            input_options = merge_html_options(
-              html_opts,
+          def code_input(attribute, overlay_attrs, config)
+            html_options = merge_html_options(
+              overlay_attrs,
               config[:kwargs],
               {
                 maxlength:    config[:length],
@@ -93,7 +93,7 @@ module StimulusPlumbers
                 data:         { input_formatter_target: "input", action: STIMULUS_ACTION }
               }
             )
-            @template.text_field(@object_name, attribute, objectify_options(input_options))
+            @template.text_field(@object_name, attribute, objectify_options(html_options))
           end
 
           def render_code_cells(config)
@@ -111,19 +111,19 @@ module StimulusPlumbers
           end
 
           def render_code_cell(config)
-            cell_options = merge_html_options(
+            cell_attrs = merge_html_options(
               theme.resolve(:form_field_input_code_cell, error: config[:error]),
               { data: { input_formatter_target: "cell" } }
             )
-            @template.content_tag(:span, nil, **cell_options)
+            @template.content_tag(:span, nil, **cell_attrs)
           end
 
           def render_code_separator(config)
-            separator_options = merge_html_options(
+            separator_attrs = merge_html_options(
               theme.resolve(:form_field_input_code_separator),
               { aria: { hidden: true } }
             )
-            @template.content_tag(:span, config[:separator], **separator_options)
+            @template.content_tag(:span, config[:separator], **separator_attrs)
           end
 
           def validate_code_options!(length, groups)

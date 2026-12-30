@@ -5,8 +5,8 @@ export default class extends Controller {
   static targets = ['input', 'clear'];
 
   initialize() {
-    this.onInput = this._syncClear.bind(this);
-    this.onEscape = this._handleEscape.bind(this);
+    this._onInput = this._syncClear.bind(this);
+    this._onEscape = this._clearOnEscape.bind(this);
   }
 
   connect() {
@@ -14,15 +14,15 @@ export default class extends Controller {
   }
 
   inputTargetConnected(input) {
-    input.addEventListener('input', this.onInput);
-    input.addEventListener('form:reset', this.onInput);
-    input.addEventListener('keydown', this.onEscape);
+    input.addEventListener('input', this._onInput);
+    input.addEventListener('form:reset', this._onInput);
+    input.addEventListener('keydown', this._onEscape);
   }
 
   inputTargetDisconnected(input) {
-    input.removeEventListener('input', this.onInput);
-    input.removeEventListener('form:reset', this.onInput);
-    input.removeEventListener('keydown', this.onEscape);
+    input.removeEventListener('input', this._onInput);
+    input.removeEventListener('form:reset', this._onInput);
+    input.removeEventListener('keydown', this._onEscape);
   }
 
   clear() {
@@ -39,7 +39,7 @@ export default class extends Controller {
     setHidden(this.clearTarget, this.inputTarget.value.length === 0);
   }
 
-  _handleEscape(event) {
+  _clearOnEscape(event) {
     if (event.key !== 'Escape') return;
     // An open combobox owns Escape.
     if (event.defaultPrevented || this.inputTarget.getAttribute('aria-expanded') === 'true') return;
