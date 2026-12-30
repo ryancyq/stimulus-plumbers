@@ -6,7 +6,7 @@ module StimulusPlumbers
       OPTIONS = %i[min max step].freeze
       STEPS   = [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60].freeze
 
-      attr_reader :min, :max, :step
+      attr_reader :min, :max, :step, :ranges
 
       def initialize(min: nil, max: nil, step: 1)
         @min = min && parse_key!(min, :min)
@@ -22,7 +22,7 @@ module StimulusPlumbers
       end
 
       def outside_window?(key)
-        @ranges.none? { |start, finish| key.between?(start, finish) }
+        ranges.none? { |start, finish| key.between?(start, finish) }
       end
 
       def wraps?
@@ -31,6 +31,10 @@ module StimulusPlumbers
 
       def hour_disabled?(hour)
         (0..59).all? { |minute| disabled?(Times.key(hour, minute)) }
+      end
+
+      def empty?
+        HOURS.all? { |hour| hour_disabled?(hour) }
       end
 
       # The minutes of each hour on the step, counted from min.
@@ -48,6 +52,15 @@ module StimulusPlumbers
         start = minutes_of(key) - ((minutes_of(key) - offset) % step)
         [start, start + step].map { |minutes| key_in_window(minutes) }
       end
+
+      def trim(from: nil, to: nil)
+        trimmed = ranges.map { |start, finish| [[start, from].compact.max, [finish, to].compact.min] }
+        dup.tap { |copy| copy.ranges = trimmed.select { |start, finish| start <= finish } }
+      end
+
+      protected
+
+      attr_writer :ranges
 
       private
 
