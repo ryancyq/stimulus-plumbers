@@ -21,7 +21,7 @@ module StimulusPlumbers
 
           def render_credit_card_input(
             attribute,
-            html_opts,
+            input_attrs,
             opts,
             error,
             groups: DEFAULT_GROUPS,
@@ -42,27 +42,27 @@ module StimulusPlumbers
               inputmode:    kwargs.delete(:inputmode) || DEFAULT_INPUTMODE,
               kwargs:       kwargs
             }
-            render_credit_card_field(attribute, html_opts, opts, config)
+            render_credit_card_field(attribute, input_attrs, opts, config)
           end
 
-          def render_credit_card_field(attribute, html_opts, opts, config)
-            overlay_options = merge_html_options(
+          def render_credit_card_field(attribute, input_attrs, opts, config)
+            overlay_attrs = merge_html_options(
               theme.resolve(:form_field_input_credit_card_overlay, error: config[:error]),
               opts,
-              html_opts
+              input_attrs
             )
-            wrapper_options = merge_html_options(
+            container_attrs = merge_html_options(
               theme.resolve(:form_field_input_credit_card, error: config[:error]),
-              credit_card_options(config)
+              credit_card_stimulus_attrs(config)
             )
-            @template.content_tag(:div, **wrapper_options) do
+            @template.content_tag(:div, **container_attrs) do
               @template.safe_join(
-                [render_credit_card_cells(config), credit_card_input(attribute, overlay_options, config)]
+                [render_credit_card_cells(config), credit_card_input(attribute, overlay_attrs, config)]
               )
             end
           end
 
-          def credit_card_options(config)
+          def credit_card_stimulus_attrs(config)
             {
               data: {
                 controller:                   STIMULUS_CONTROLLER,
@@ -72,9 +72,9 @@ module StimulusPlumbers
             }
           end
 
-          def credit_card_input(attribute, html_opts, config)
-            input_options = merge_html_options(
-              html_opts,
+          def credit_card_input(attribute, overlay_attrs, config)
+            html_options = merge_html_options(
+              overlay_attrs,
               config[:kwargs],
               {
                 maxlength:    config[:maxlength],
@@ -83,7 +83,7 @@ module StimulusPlumbers
                 data:         { input_formatter_target: "input", action: STIMULUS_ACTION }
               }
             )
-            @template.text_field(@object_name, attribute, objectify_options(input_options))
+            @template.text_field(@object_name, attribute, objectify_options(html_options))
           end
 
           def render_credit_card_cells(config)
@@ -100,19 +100,19 @@ module StimulusPlumbers
           end
 
           def render_credit_card_cell(config)
-            cell_options = merge_html_options(
+            cell_attrs = merge_html_options(
               theme.resolve(:form_field_input_credit_card_cell, error: config[:error]),
               { data: { input_formatter_target: "cell" } }
             )
-            @template.content_tag(:span, nil, **cell_options)
+            @template.content_tag(:span, nil, **cell_attrs)
           end
 
           def render_credit_card_separator(config)
-            separator_options = merge_html_options(
+            separator_attrs = merge_html_options(
               theme.resolve(:form_field_input_credit_card_separator),
               { aria: { hidden: true } }
             )
-            @template.content_tag(:span, config[:separator], **separator_options)
+            @template.content_tag(:span, config[:separator], **separator_attrs)
           end
 
           def validate_credit_card_groups!(groups)

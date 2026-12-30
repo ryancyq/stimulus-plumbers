@@ -4,15 +4,15 @@ test.describe("modal form", () => {
   test("keeps the route directly navigable", async ({ page }) => {
     await page.goto("/components/modal/form");
 
-    const root = page.locator("#modal-form");
-    await expect(root).toBeVisible();
+    const section = page.locator("#modal-form");
+    await expect(section).toBeVisible();
     await expect(
-      root.getByRole("heading", { name: "Edit profile", level: 1 }),
+      section.getByRole("heading", { name: "Edit profile", level: 1 }),
     ).toBeVisible();
-    await expect(root.locator("form#modal-form-fields")).toBeVisible();
-    await expect(root.getByRole("button", { name: "Save" })).toBeVisible();
+    await expect(section.locator("form#modal-form-fields")).toBeVisible();
+    await expect(section.getByRole("button", { name: "Save" })).toBeVisible();
 
-    await root.getByRole("button", { name: "Save" }).click();
-    await expect(root.locator("form#modal-form-fields")).toBeVisible();
+    await section.getByRole("button", { name: "Save" }).click();
+    await expect(section.locator("form#modal-form-fields")).toBeVisible();
   });
 });
