@@ -16,6 +16,7 @@ bin/                       # Repo scripts
 
 ## Design Principle
 - Follow WCAG 2.1 Level AA (see [ARIA.md](ARIA.md) for the full criteria table and component ARIA patterns)
+- Date, time, and date-time availability that decides what a field offers or accepts is the same in JS and Ruby, as `stimulus-plumbers/tests/fixtures/` specifies; the validators' whole-value checks and messages are Ruby-only
 
 ## Release
 - `bin/release <version>` — build + commit + publish all four packages (npm, rails, tailwind, mcp)
@@ -51,7 +52,7 @@ Every behaviour has exactly one owning layer — the first layer below that can 
 
 | Layer | Location | Owns | Never asserts |
 |---|---|---|---|
-| Plumber unit — Vitest on jsdom | `stimulus-plumbers/tests/unit/{plumbers,accessibility,date,time}/`, `stimulus-plumbers/tests/unit/{form,requestor,researcher}.test.js` | Plumber and helper contracts: return values, dispatched events, invoked callbacks, idempotent `disconnect()` | Controller wiring, private fields, listener registration |
+| Plumber unit — Vitest on jsdom | `stimulus-plumbers/tests/unit/{plumbers,accessibility,date,datetime,time}/`, `stimulus-plumbers/tests/unit/{form,requestor,researcher}.test.js` | Plumber and helper contracts: return values, dispatched events, invoked callbacks, idempotent `disconnect()` | Controller wiring, private fields, listener registration |
 | Controller unit — Vitest on jsdom | `stimulus-plumbers/tests/unit/controllers/<identifier>_controller.test.js`; a base class at `stimulus-plumbers/tests/unit/controllers/<dir>/<base>.test.js` | Stimulus lifecycle behaviour: actions, target/value callbacks, keyboard handling, the ARIA state a controller writes, dispatched events, Turbo cache/morph handling, no effect after disconnect | Engine-computed layout, the top layer, pointer capture, accessible-name computation, CSS |
 | Rails unit — Minitest | `stimulus-plumbers-rails/test/stimulus_plumbers/` | Rendered HTML structure and ARIA, every option branch, I18n defaults | Theme CSS classes (only a caller's own `class:` passthrough, or a stub theme's classes), JS behaviour |
 | Rails a11y — Capybara + Cuprite + axe-core | `stimulus-plumbers-rails/test/accessibility/<url>_accessibility_test.rb` | WCAG 2.1 AA per page and state (axe), plus one keyboard/focus happy path per user interaction | Logic edge cases, styling |
